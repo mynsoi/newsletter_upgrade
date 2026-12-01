@@ -1,5 +1,21 @@
 # 위키 이력
 
+## 2026-12-01 09:17
+- 묶기 붙임 fastcompany-worklife/0317 → 주제/charter-0001.md
+- 묶기 붙임 fastcompany-worklife/0318 → 주제/fastcompany-worklife-0033.md
+- 묶기 붙임 fastcompany-worklife/0320 → 주제/fastcompany-worklife-0081.md
+- 묶기 붙임 fastcompany-worklife/0322 → 주제/deloitte-insights-0019.md
+- 묶기 붙임 onemodel-blog/0025 → 주제/hrdive-0029.md
+- 묶기 붙임 mit-tech-review/0057 → 주제/hbr-korea-0034.md
+- 묶기 붙임 hrdive/0307 → 주제/hrdive-0298.md
+- 묶기 붙임 hrdive/0304, mckinsey-insights/0210 → 주제/bcg-publications-0495.md
+- 묶기 붙임 mckinsey-insights/0209 → 주제/fastcompany-worklife-0085.md
+- 묶기 붙임 mckinsey-insights/0208 → 주제/hbr-korea-0322.md
+- 묶기 붙임 bcg-publications/0524 → 주제/mckinsey-insights-0041.md
+- 묶기 새 주제(쓸 만함) AI 활용을 재촉하는 조직도 평가와 보상을 잘못 설계하면 활용법을 공유하는 대신 숨기거나 사용 실적을 부풀리는 행동을 키울 수 있다. → 주제/fastcompany-worklife-0315.md
+- 묶기 새 주제(보통) 새 역할에 필요한 기술이 부족하더라도 회사의 운영과 고객을 아는 기존 직원은 재교육을 통해 그 역할을 맡을 유력한 후보가 될 수 있다. → 주제/hrdive-0310.md
+- 주제 묶기 새 카드 28 · 붙음/새 주제 15 · 뺌 13 · 못 넣음 0 · 남음 0 · 90s
+
 ## 2026-11-26 10:19
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 29 · 94s
 
