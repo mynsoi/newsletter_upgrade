@@ -4,29 +4,29 @@
    "n": 1,
    "message": 4,
    "hook": 4,
-   "honest": 5
+   "honest": 4
   },
   {
    "n": 2,
    "message": 4,
-   "hook": 2,
+   "hook": 3,
    "honest": 4
   },
   {
    "n": 3,
    "message": 4,
-   "hook": 4,
+   "hook": 5,
    "honest": 5
   },
   {
    "n": 4,
    "message": 4,
-   "hook": 3,
-   "honest": 5
+   "hook": 4,
+   "honest": 4
   },
   {
    "n": 5,
-   "message": 4,
+   "message": 5,
    "hook": 3,
    "honest": 5
   },
@@ -39,12 +39,12 @@
   {
    "n": 7,
    "message": 5,
-   "hook": 2,
-   "honest": 5
+   "hook": 3,
+   "honest": 4
   },
   {
    "n": 8,
-   "message": 3,
+   "message": 4,
    "hook": 3,
    "honest": 4
   }
@@ -53,6 +53,6 @@
   3,
   1,
   6,
-  5
+  8
  ]
 }
