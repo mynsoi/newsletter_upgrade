@@ -1,5 +1,8 @@
 # 위키 이력
 
+## 2026-12-02 09:50
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 29 · 126s
+
 ## 2026-12-02 09:49
 - 묶기 붙임 fastcompany-worklife/0324 → 주제/fastcompany-worklife-0049.md
 - 묶기 붙임 hbr-korea/0347 → 주제/aihr-blog-0051.md
