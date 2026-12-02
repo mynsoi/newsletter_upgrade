@@ -8,9 +8,9 @@
   },
   {
    "n": 2,
-   "message": 4,
+   "message": 5,
    "hook": 3,
-   "honest": 4
+   "honest": 5
   },
   {
    "n": 3,
@@ -32,9 +32,9 @@
   },
   {
    "n": 6,
-   "message": 5,
+   "message": 2,
    "hook": 3,
-   "honest": 5
+   "honest": 4
   },
   {
    "n": 7,
@@ -50,9 +50,9 @@
   }
  ],
  "pick": [
+  1,
   4,
   8,
-  6,
   2
  ]
 }
