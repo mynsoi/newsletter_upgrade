@@ -1,5 +1,34 @@
 # 위키 이력
 
+## 2026-12-02 09:49
+- 묶기 붙임 fastcompany-worklife/0324 → 주제/fastcompany-worklife-0049.md
+- 묶기 붙임 hbr-korea/0347 → 주제/aihr-blog-0051.md
+- 묶기 붙임 openai-news/0042 → 주제/one-useful-thing-0002.md
+- 묶기 붙임 openai-news/0041 → 주제/hbr-korea-0042.md
+- 묶기 붙임 carrot-global-blog/0067 → 주제/aihr-blog-0003.md
+- 묶기 붙임 onemodel-blog/0026 → 주제/mckinsey-insights-0030.md
+- 묶기 붙임 fastcompany-worklife/0326 → 주제/knowledge-wharton-0024.md
+- 묶기 붙임 fastcompany-worklife/0329 → 주제/hbr-korea-0328.md
+- 묶기 붙임 one-useful-thing/0021, bcg-publications/0527 → 주제/bcg-publications-0495.md
+- 묶기 붙임 hbr-korea/0346 → 주제/mit-tech-review-0008.md
+- 묶기 붙임 bcg-publications/0525 → 주제/bcg-publications-0404.md
+- 묶기 붙임 dbr/0392 → 주제/hrdive-0022.md
+- 묶기 붙임 dbr/0388 → 주제/fastcompany-worklife-0303.md
+- 묶기 붙임 dbr/0387 → 주제/bain-insights-0003.md
+- 묶기 붙임 bcg-publications/0529 → 주제/bain-insights-0071.md
+- 묶기 새 주제(보통) 같은 리더의 행동도 구성원이 소속감과 전문성 중 무엇을 필요로 하느냐에 따라 다르게 평가될 수 있다. → 주제/hr-bulletin-0056.md
+- 묶기 새 주제(보통) 회의에서 생기는 관점의 마찰은 없애야 할 불편이 아니라 익숙한 팀이 놓친 질문을 만드는 자원이 될 수 있다. → 주제/fastcompany-worklife-0330.md
+- 묶기 새 주제(보통) 개인 실력이 가장 뛰어난 사람을 뽑는 것과 팀 전체의 성과를 높일 사람을 뽑는 것은 다른 선택일 수 있다. → 주제/fastcompany-worklife-0327.md
+- 묶기 새 주제(보통) 혁신을 독려하는 말보다 풀어야 할 문제와 실제로 시험할 무대가 팀의 자발적인 투자를 끌어낼 수 있다. → 주제/fastcompany-worklife-0328.md
+- 묶기 새 주제(쓸 만함) AI의 판단 전체를 설명할 수 없어도 사람이 배울 수 있는 작은 개념으로 나누면 AI의 성과를 사람의 실력으로 옮길 수 있다. → 주제/mit-tech-review-0059.md
+- 묶기 새 주제(보통) AI 때문에 인원을 줄이는 기업이 아직 적다는 사실만으로 직원의 고용 불안까지 작다고 볼 수는 없다. → 주제/oecd-employment-ai-0061.md
+- 묶기 새 주제(뺌) AI 투자의 성과를 가동 뒤에 따지기 시작하면 계속할 사업과 멈출 사업을 구분할 근거가 남지 않을 수 있다. → 주제/oecd-employment-ai-0063.md
+- 묶기 새 주제(보통) 리더의 진정성은 얼마나 힘든 일을 공개했는지보다 남들과 다른 선택을 자기 의지로 했음을 드러낼 때 더 강해질 수 있다. → 주제/hbr-korea-0345.md
+- 묶기 새 주제(뺌) 병가 중 소득을 보장하는 것만으로는 일터 복귀가 보장되지 않으며 돌아오는 과정을 함께 설계해야 한다. → 주제/oecd-employment-ai-0060.md
+- 묶기 새 주제(뺌) 육아휴직을 쓸 권리가 있어도 소득 손실이 크면 사용은 늘지 않으며 제도의 보상 방식이 직장의 성별 기대까지 바꿀 수 있다. → 주제/fastcompany-worklife-0325.md
+- 묶기 새 주제(뺌) AI 지출이 여러 부서로 퍼질수록 IT 예산에 보이는 금액만으로는 확산에 드는 실제 비용을 판단하기 어렵다. → 주제/bcg-publications-0530.md
+- 주제 묶기 새 카드 29 · 붙음/새 주제 28 · 뺌 1 · 못 넣음 0 · 남음 0 · 115s
+
 ## 2026-12-01 09:17
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 28 · 100s
 
