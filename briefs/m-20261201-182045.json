@@ -26,5 +26,10 @@
  },
  "target": "전 직원",
  "from_mine": "runs/mine/m-20261201-182045",
- "sources_ok": true
+ "sources_ok": true,
+ "text_pick": {
+  "n": 21,
+  "of": 21
+ },
+ "images_done": false
 }
