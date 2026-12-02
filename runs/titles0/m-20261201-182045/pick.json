@@ -2,43 +2,43 @@
  "scores": [
   {
    "n": 1,
-   "message": 4,
-   "hook": 3,
-   "honest": 5
-  },
-  {
-   "n": 2,
-   "message": 5,
-   "hook": 4,
-   "honest": 5
-  },
-  {
-   "n": 3,
-   "message": 4,
-   "hook": 4,
-   "honest": 5
-  },
-  {
-   "n": 4,
-   "message": 3,
+   "message": 2,
    "hook": 3,
    "honest": 4
   },
   {
+   "n": 2,
+   "message": 4,
+   "hook": 3,
+   "honest": 4
+  },
+  {
+   "n": 3,
+   "message": 2,
+   "hook": 3,
+   "honest": 4
+  },
+  {
+   "n": 4,
+   "message": 4,
+   "hook": 5,
+   "honest": 5
+  },
+  {
    "n": 5,
+   "message": 2,
+   "hook": 3,
+   "honest": 4
+  },
+  {
+   "n": 6,
    "message": 5,
    "hook": 3,
    "honest": 5
   },
   {
-   "n": 6,
-   "message": 3,
-   "hook": 3,
-   "honest": 3
-  },
-  {
    "n": 7,
-   "message": 3,
+   "message": 2,
    "hook": 3,
    "honest": 4
   },
@@ -46,13 +46,13 @@
    "n": 8,
    "message": 4,
    "hook": 4,
-   "honest": 4
+   "honest": 5
   }
  ],
  "pick": [
-  2,
-  3,
+  4,
   8,
-  5
+  6,
+  2
  ]
 }
