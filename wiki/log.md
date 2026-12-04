@@ -1,5 +1,39 @@
 # 위키 이력
 
+## 2026-12-04 09:19
+- 묶기 붙임 flex-blog/0045, bain-insights/0092, knowledge-wharton/0026 → 주제/hbr-korea-0034.md
+- 묶기 붙임 openai-news/0046 → 주제/openai-news-0001.md
+- 묶기 붙임 openai-news/0045 → 주제/hrdive-0022.md
+- 묶기 붙임 fastcompany-worklife/0338 → 주제/fastcompany-worklife-0212.md
+- 묶기 붙임 fastcompany-worklife/0340 → 주제/hbr-0004.md
+- 묶기 붙임 bain-insights/0094 → 주제/bcg-publications-0404.md
+- 묶기 붙임 openai-news/0043, openai-news/0048 → 주제/openai-news-0022.md
+- 묶기 붙임 hbr-korea/0348 → 주제/bcg-publications-0495.md
+- 묶기 붙임 openai-news/0049 → 주제/hbr-korea-0038.md
+- 묶기 붙임 innofit-blog/0042 → 주제/mckinsey-insights-0026.md
+- 묶기 붙임 fastcompany-worklife/0344 → 주제/fastcompany-worklife-0057.md
+- 묶기 붙임 openai-news/0044 → 주제/mckinsey-insights-0064.md
+- 묶기 붙임 fastcompany-worklife/0336 → 주제/charter-0003.md
+- 묶기 붙임 mit-tech-review/0061 → 주제/mit-tech-review-0043.md
+- 묶기 붙임 hrdive/0322 → 주제/dbr-0270.md
+- 묶기 붙임 mckinsey-insights/0212 → 주제/fastcompany-worklife-0246.md
+- 묶기 붙임 hrdive/0317 → 주제/fastcompany-worklife-0315.md
+- 묶기 붙임 deloitte-insights/0063 → 주제/deloitte-insights-0062.md
+- 묶기 새 주제(쓸 만함) 사람의 확인을 추가하는 것이 언제나 AI를 더 안전하게 만드는 것은 아니며, 확인이 늦어져 커지는 위험도 있다. → 주제/mit-tech-review-0063.md
+- 묶기 새 주제(쓸 만함) AI를 안전하게 쓰는 책임은 도입 때 한 번 심사하는 절차가 아니라 업무를 만들고 바꾸는 과정마다 작동해야 한다. → 주제/mit-tech-review-0062.md
+- 묶기 새 주제(보통) AI가 만든 소프트웨어를 검증하는 일도 사람이 정한 항목을 반복 확인하는 데서 AI가 새 문제를 찾아 시험하는 방식으로 바뀌고 있다. → 주제/openai-news-0051.md
+- 묶기 새 주제(보통) 더 좋은 AI 모델이 나와도 업무에서 얼마나 쓰이는지는 시험 성적의 향상만으로 설명되지 않는다. → 주제/openai-news-0047.md
+- 묶기 새 주제(보통) 업무 메시지에 즉시 답해야 한다는 기대가 굳어지면 알림을 줄여도 직원이 느끼는 상시 대기 의무는 사라지지 않는다. → 주제/fastcompany-worklife-0343.md
+- 묶기 새 주제(보통) 직원이 느끼는 자율성은 혼자 알아서 하라는 말보다 상사가 정보를 공유하고 결정에 참여시키는 방식에서 생긴다. → 주제/fastcompany-worklife-0342.md
+- 묶기 새 주제(쓸 만함) AI로 채용 기준이 바뀔수록 기업은 도구 사용 능력뿐 아니라 그 결과를 따져 보고 다른 사람과 논의할 능력을 찾는다. → 주제/hrdive-0323.md
+- 묶기 새 주제(보통) 지난해 인원수로 다음 해 인력을 정하는 조직은 일이 바뀔 때 필요한 사람을 키우기보다 뒤늦게 줄이고 채우기를 반복할 수 있다. → 주제/bain-insights-0093.md
+- 묶기 새 주제(보통) 좋은 아이디어가 실행되는 데에는 근거를 만드는 전문성과 그 근거를 받아들일 사람들을 연결하는 역량이 함께 필요하다. → 주제/fastcompany-worklife-0337.md
+- 묶기 새 주제(쓸 만함) 여러 AI가 같은 답에 동의했다는 사실은 검증이 끝났다는 뜻이 아니라 서로의 오류를 확인 없이 받아들였다는 신호일 수 있다. → 주제/mit-tech-review-0060.md
+- 묶기 새 주제(보통) 디지털 도구를 똑같이 보급해도 사람들이 실제로 해내는 일의 격차까지 저절로 줄어들지는 않는다. → 주제/knowledge-wharton-0025.md
+- 묶기 새 주제(보통) 위험 신호를 더 많이 수집하는 것보다 그 신호가 오면 누가 무엇을 할지 미리 정해 두는 것이 대응력을 높인다. → 주제/mckinsey-insights-0215.md
+- 묶기 새 주제(보통) AI가 업무 대행을 맡는 비중이 커지면 외주 계약에서 사는 것도 사람의 투입 시간에서 완성된 결과로 바뀔 수 있다. → 주제/bcg-publications-0537.md
+- 주제 묶기 새 카드 61 · 붙음/새 주제 37 · 뺌 24 · 못 넣음 0 · 남음 0 · 119s
+
 ## 2026-12-02 09:50
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 29 · 126s
 
