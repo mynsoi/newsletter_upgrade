@@ -5,8 +5,8 @@ title: 직원은 평가표보다 평소 무엇을 기대받고 어떻게 피드�
 verdict: 쓸 만함
 audience: 팀장급·시니어급
 center: flex-blog/0002
-status: 진행 중
-used_in: [briefs/m-20261207-131945.json]
+status: 쓸 수 있음
+used_in: []
 timestamp: 2026-10-23
 judged_by: 사람
 ---
