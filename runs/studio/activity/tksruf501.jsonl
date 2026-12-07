@@ -354,3 +354,6 @@
 {"at": 1796356762, "user": "tksruf501", "article": "m-20261201-182045", "kind": "publish", "status": "done", "secs": 17}
 {"at": 1796356784, "user": "tksruf501", "article": "m-20261201-182045", "kind": "rules", "status": "done", "secs": 49}
 {"at": 1796357196, "user": "tksruf501", "article": "m-20261201-182045", "kind": "publish", "status": "done", "secs": 26}
+{"at": 1796364222, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 29}
+{"at": 1796364597, "user": "tksruf501", "article": "aside · 소스", "kind": "collect", "status": "done", "secs": 272}
+{"at": 1796364613, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 18}
