@@ -1,5 +1,22 @@
 # 위키 이력
 
+## 2026-12-07 09:55
+- 묶기 붙임 openai-news/0052 → 주제/bain-insights-0071.md
+- 묶기 붙임 openai-news/0053 → 주제/one-useful-thing-0002.md
+- 묶기 붙임 onemodel-blog/0027 → 주제/mckinsey-insights-0030.md
+- 묶기 붙임 mit-tech-review/0064 → 주제/mit-tech-review-0014.md
+- 묶기 붙임 mckinsey-insights/0218, mckinsey-insights/0219 → 주제/bcg-publications-0495.md
+- 묶기 붙임 fastcompany-worklife/0350 → 주제/knowledge-wharton-0017.md
+- 묶기 붙임 bcg-publications/0538 → 주제/bcg-publications-0222.md
+- 묶기 붙임 bcg-publications/0540 → 주제/bain-insights-0003.md
+- 묶기 새 주제(보통) 추가 업무를 떠안는 헌신을 칭찬하는 문화는 인력 부족을 해결하기보다 그 부담을 감추고 지속시킬 수 있다. → 주제/fastcompany-worklife-0346.md
+- 묶기 새 주제(쓸 만함) AI가 바꾸는 일의 범위는 직급이나 학력보다 하루 업무에서 정보 전달·정리가 차지하는 비중에 따라 달라질 수 있다. → 주제/fastcompany-worklife-0348.md
+- 묶기 새 주제(보통) 직원에게 개인 브랜드로 회사의 성과까지 만들도록 요구하면, 본업의 실력보다 자신을 알리는 능력이 보상과 기회를 좌우할 수 있다. → 주제/fastcompany-worklife-0351.md
+- 묶기 새 주제(보통) 서로 다른 팀의 직원을 순위 숫자로만 비교하면 실제 상대적 성과가 같아도 작은 팀의 직원이 더 유능해 보일 수 있다. → 주제/hbr-korea-0349.md
+- 묶기 새 주제(보통) 회사 안에서 역할을 바꾸는 기회도 보상과 성장을 넓히는 경로가 될 수 있지만, 직원이 그 경로를 모르면 밖에서 기회를 찾게 된다. → 주제/hrdive-0326.md
+- 묶기 새 주제(쓸 만함) AI로 역할이 생기고 사라지는 조직에서는 다음 직급을 약속하는 경력 경로보다 앞으로 필요한 역할과 역량을 보여 주는 성장 경로가 중요해진다. → 주제/hrdive-0325.md
+- 주제 묶기 새 카드 25 · 붙음/새 주제 15 · 뺌 10 · 못 넣음 0 · 남음 0 · 73s
+
 ## 2026-12-04 09:19
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 61 · 128s
 
