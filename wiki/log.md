@@ -1,6 +1,9 @@
 # 위키 이력
 
 ## 2026-12-07 09:55
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 25 · 82s
+
+## 2026-12-07 09:55
 - 묶기 붙임 openai-news/0052 → 주제/bain-insights-0071.md
 - 묶기 붙임 openai-news/0053 → 주제/one-useful-thing-0002.md
 - 묶기 붙임 onemodel-blog/0027 → 주제/mckinsey-insights-0030.md
