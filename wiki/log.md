@@ -1,6 +1,9 @@
 # 위키 이력
 
 ## 2026-12-08 09:37
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 11 · 63s
+
+## 2026-12-08 09:37
 - 묶기 붙임 josh-bersin/0062 → 주제/openai-news-0031.md
 - 묶기 붙임 hbr-korea/0350 → 주제/hbr-0061.md
 - 묶기 붙임 mckinsey-insights/0221 → 주제/bcg-publications-0495.md
