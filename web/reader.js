@@ -3,6 +3,7 @@
    로그인이 없어 '같은 브라우저' 기준이다 — 브라우저에 무작위 방문자 값을 두고(iw:visitor), 조회는 글마다 하루 한 번만 센다.
    챗봇(2026-11-26): 글 페이지 오른쪽 아래의 '이 글에 대해 물어보기' — /api/chat/(api/chat.py)이 그 글과 참고 원문을 근거로 답한다.
      대화창을 열면 그 글의 추천 질문 3개가 버튼으로 나온다(발행 때 만들어 DB에 둔 것 — 조회수 응답의 ask로 온다).
+     답변 아래에는 '도움이 됐나요?' 엄지 두 개 — 누르면 그 질문 기록에 평가가 남는다(작업실 '독자 질문'이 아쉬운 답부터 볼 수 있게).
      작업실에서 켠 글에만 버튼이 보인다(시험 방식이면 주소에 ?chat=1을 붙인 사람에게만). 대화는 이 창이 열려 있는 동안만 브라우저가 들고 있다.
    모양(CSS)도 여기서 넣는다 — 이미 발행한 글의 style.css를 건드리지 않고 붙일 수 있게.
    수치를 못 받으면(API 없음·끊김) 아무것도 보이지 않는다. 작업실 미리보기에서는 모양만 보인다. */
@@ -76,6 +77,15 @@
       "font:inherit;font-size:14px;line-height:1.5;text-align:left;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;transition:border-color .15s,color .15s}" +
       ".rq-ask:hover{border-color:var(--accent,#0B6E4F);color:var(--accent,#0B6E4F)}" +
       ".rq-ask:focus-visible{outline:2px solid var(--accent,#0B6E4F);outline-offset:2px}" +
+      ".rq-rate{align-self:flex-start;display:flex;align-items:center;gap:4px;margin:-4px 0 2px 4px;font-size:12px;color:var(--ink-muted,#6E7278)}" +
+      ".rq-rate span{margin-right:4px}" +
+      ".rq-rate button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:999px;background:none;color:var(--ink-muted,#6E7278);cursor:pointer}" +
+      ".rq-rate button:hover{background:var(--canvas,#F7F8FA);color:var(--ink,#101114)}" +
+      ".rq-rate button:focus-visible{outline:2px solid var(--accent,#0B6E4F);outline-offset:2px}" +
+      ".rq-rate button[aria-pressed=true]{background:var(--accent-soft,#DCEFE7);color:var(--accent,#0B6E4F)}" +
+      ".rq-rate svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
+      ".rq-rate button[aria-pressed=true] svg{fill:currentColor;fill-opacity:.18}" +
+      ".rq-rate .down svg{transform:rotate(180deg)}" +
       ".rq-msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}" +
       ".rq-msg.me{align-self:flex-end;background:var(--accent,#0B6E4F);color:#fff;border-bottom-right-radius:6px}" +
       ".rq-msg.bot{align-self:flex-start;background:var(--canvas,#F7F8FA);color:var(--ink-secondary,#3D4148);border-bottom-left-radius:6px}" +
@@ -197,6 +207,35 @@
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); if (!send.disabled) ask(); });
 
+    // 답변 평가 — 답변 아래의 작은 엄지 두 개. 다시 누르면 취소, 다른 쪽을 누르면 바뀐다(/api/reader/ → migrations/019)
+    function rate(logId) {
+      var THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.5v9.5H4a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1h3zm0 0l3.6-6.9a1.9 1.9 0 0 1 3.5 1.3l-.8 4.1h4.9a2 2 0 0 1 2 2.4l-1.3 6.9a2 2 0 0 1-2 1.7H7"/></svg>';
+      var box = node("div", "rq-rate"), now = 0, sending = false;
+      box.appendChild(node("span", "", "도움이 됐나요?"));
+      function button(value, label, cls) {
+        var b = node("button", cls);
+        b.type = "button"; b.innerHTML = THUMB;
+        b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", "false"); b.title = label;
+        b.addEventListener("click", function () {
+          if (sending) return;
+          var before = now, next = now === value ? 0 : value;
+          sending = true; paint(next);
+          post({ article: id, visitor: who, rate: { id: logId, value: next } })
+            .then(function (x) { if (!x || !x.ok) paint(before); }, function () { paint(before); })
+            .then(function () { sending = false; });
+        });
+        box.appendChild(b);
+        return b;
+      }
+      var up = button(1, "도움이 됐어요", "up"), down = button(-1, "아쉬워요", "down");
+      function paint(v) {
+        now = v;
+        up.setAttribute("aria-pressed", v === 1 ? "true" : "false");
+        down.setAttribute("aria-pressed", v === -1 ? "true" : "false");
+      }
+      log.appendChild(box);
+    }
+
     function ask() {
       var q = input.value.trim();
       if (asks.parentNode) asks.parentNode.removeChild(asks);
@@ -206,7 +245,7 @@
       wait.innerHTML = "<i></i><i></i><i></i>";
       bot.appendChild(wait);
       log.appendChild(bot); bottom();
-      var text = "", failed = false;
+      var text = "", failed = false, logId = null;
       function fail(msg) {
         failed = true;
         if (text) { log.appendChild(node("div", "rq-msg err", msg)); } else { bot.className = "rq-msg err"; bot.textContent = msg; }
@@ -216,6 +255,7 @@
         try { m = JSON.parse(line); } catch (e) { return; }
         if (m.t === "text") { if (!text) bot.textContent = ""; text += m.v; bot.textContent = text; }
         else if (m.t === "error") fail(m.v);
+        else if (m.t === "done") logId = m.id;
         bottom();
       }
       fetch("/api/chat/", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -240,6 +280,7 @@
         .then(function () {
           if (!text && !failed) fail("지금은 답변을 드릴 수 없습니다. 잠시 뒤에 다시 물어봐 주세요.");
           if (text && !failed) history.push({ role: "user", content: q }, { role: "assistant", content: text });
+          if (text && !failed && typeof logId === "number") rate(logId);
           busy = false; check(); bottom(); input.focus();
         });
     }

@@ -5,6 +5,7 @@
 
   GET  /api/reader                                    → {"<글>": {"views": n, "likes": n}, …}   (목록 페이지)
   POST /api/reader  {"article", "visitor", "view"}    → {"views", "likes", "liked"}             (글을 열 때 — view가 참이면 조회 +1)
+  POST /api/reader  {"article", "visitor", "rate": {"id", "value"}} → {"ok"}                   (챗봇 답변 평가 — 1 · -1 · 0 취소)
   POST /api/reader  {"article", "visitor", "like"}    → 같은 모양                               (좋아요 켜기 true · 끄기 false)
 
 환경변수(Vercel 프로젝트 설정): SUPABASE_URL(https://<프로젝트>.supabase.co) · SUPABASE_ANON_KEY(익명 키 — anon 또는 publishable).
@@ -80,6 +81,16 @@ class handler(BaseHTTPRequestHandler):
                 raise ValueError
         except (ValueError, KeyError, TypeError):
             return self.reply(400, {"error": "잘못된 요청입니다"})
+        if "rate" in a:  # 챗봇 답변 평가 — {"rate": {"id": 질문 기록 번호, "value": 1 | -1 | 0(취소)}} (migrations/019)
+            r = a["rate"]
+            if not (isinstance(r, dict) and type(r.get("id")) is int and 0 < r["id"] < 10 ** 15 and type(r.get("value")) is int and r["value"] in (1, -1, 0)):
+                return self.reply(400, {"error": "잘못된 요청입니다"})
+            try:
+                ok = rpc("site_chat_rate", {"p_id": r["id"], "p_visitor": visitor, "p_rating": r["value"]}) is True
+            except (urllib.error.URLError, RuntimeError, ValueError, TimeoutError) as e:
+                print("reader: site_chat_rate", type(e).__name__, getattr(e, "code", ""), flush=True)
+                return self.reply(502, {"error": "지금은 평가를 남길 수 없습니다"})
+            return self.reply(200 if ok else 404, {"ok": ok})
         if "like" in a:
             return self.call("site_reader_like", {"p_article": article, "p_visitor": visitor, "p_on": a["like"] is True})
         return self.call("site_reader_hit", {"p_article": article, "p_visitor": visitor, "p_view": a.get("view") is True})

@@ -6,7 +6,7 @@
   POST /api/chat  {"article", "visitor", "question", "history": [{"role": "user"|"assistant", "content"}, …]}
   → 한 줄에 JSON 하나씩 흘려보낸다(application/x-ndjson):
       {"t": "text", "v": "문장 "}            답변 — 문장이 끝날 때마다 한 줄
-      {"t": "done", "dropped": n}                (참고자료 링크는 보내지 않는다 — 글 아래에 이미 있다, 2026-12-10)
+      {"t": "done", "id": 질문 기록 번호(답변 평가에 쓴다), "dropped": n}                (참고자료 링크는 보내지 않는다 — 글 아래에 이미 있다, 2026-12-10)
       {"t": "error", "v": "독자에게 보일 말"}  (답을 시작한 뒤에 실패했을 때)
     시작도 하기 전에 막히면 보통의 JSON 오류로 답한다: 4xx/5xx {"error": "…", "code": "…"}
 
@@ -248,10 +248,10 @@ async def app(scope, receive, send):
         elif not out["text"].strip():
             await line({"t": "error", "v": "원문과 겹치는 내용이라 답변으로 옮기지 못했습니다. 글 맨 아래 참고자료에서 원문을 확인해 주세요."
                         if out["dropped"] else TROUBLE})
-            await line({"t": "done", "dropped": out["dropped"]})
+            await line({"t": "done", "id": log_id, "dropped": out["dropped"]})
         else:
             status = "done"
-            await line({"t": "done", "dropped": out["dropped"]})
+            await line({"t": "done", "id": log_id, "dropped": out["dropped"]})
     except anthropic.RateLimitError:
         print("chat: Claude 한도(429)", flush=True)
         await line({"t": "error", "v": "지금 질문이 몰리고 있습니다. 잠시 뒤에 다시 물어봐 주세요."})

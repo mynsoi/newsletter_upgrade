@@ -233,7 +233,7 @@ function Chatbot({ id }: { id: string }) {
   );
 }
 
-const needsLook = (x: { status: string; dropped: number }) => x.status !== "done" || x.dropped > 0;
+const needsLook = (x: { status: string; dropped: number; rating?: number | null }) => x.status !== "done" || x.dropped > 0 || x.rating === -1;
 
 /** 질문 한 줄 — 누르면 답변이 펼쳐진다. 글별 상자(Chatbot)와 모든 글 화면(Questions)이 같이 쓴다 */
 function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderChat["questions"][number]; open: boolean; toggle: () => void; onArticle?: () => void }) {
@@ -248,6 +248,8 @@ function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderCh
           {x.status === "error" && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">실패</Chip>}
           {x.status === "started" && <Chip className="py-0">끊김</Chip>}
           {x.dropped > 0 && <Chip className="border-amber-300/40 bg-amber-500/15 py-0 text-amber-700 dark:text-amber-200">원문 겹침 {x.dropped}문장 뺌</Chip>}
+          {x.rating === 1 && <Chip className="border-emerald-300/40 bg-emerald-500/15 py-0 text-emerald-700 dark:text-emerald-200">독자: 도움이 됐어요</Chip>}
+          {x.rating === -1 && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">독자: 아쉬워요</Chip>}
         </span>
       </button>
       {onArticle && "title" in x && (
@@ -263,7 +265,7 @@ function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderCh
 /**
  * 독자 질문 — 모든 글에 들어온 챗봇 질문·답변을 새 것부터 한 화면에서 본다(scripts/reader_stats.py chat_all).
  * 위에는 오늘 쓴 양(하루 상한 대비), 전체 질문 수, 평균 답변 시간, 비용 어림과 최근 14일 날짜별 질문 수.
- * '확인할 것'은 끝까지 답하지 못했거나(실패·거절·끊김) 원문과 겹쳐 문장을 뺀 질문만. 1분마다 다시 읽는다.
+ * '확인할 것'은 끝까지 답하지 못했거나(실패·거절·끊김) 원문과 겹쳐 문장을 뺐거나 독자가 '아쉬워요'를 누른 질문만. 1분마다 다시 읽는다.
  */
 function Questions({ go }: { go: (h: string) => void }) {
   const [data, setData] = useState<ReaderQuestions | null>(null);
@@ -326,6 +328,13 @@ function Questions({ go }: { go: (h: string) => void }) {
               <div className={tile}>
                 <div className="text-xs text-ink-3">평균 답변 시간</div>
                 <div className="mt-1 text-xl font-semibold tabular-nums text-ink">{data.avg_ms != null ? `${(data.avg_ms / 1000).toFixed(1)}초` : "–"}</div>
+              </div>
+              <div className={cn(tile, "col-span-2")}>
+                <div className="text-xs text-ink-3">독자 평가</div>
+                <div className="mt-1 flex items-baseline gap-4 tabular-nums text-ink">
+                  <span><span className="text-xl font-semibold">{(data.liked ?? 0).toLocaleString()}</span> <span className="text-sm text-ink-3">도움이 됐어요</span></span>
+                  <span><span className="text-xl font-semibold">{(data.disliked ?? 0).toLocaleString()}</span> <span className="text-sm text-ink-3">아쉬워요</span></span>
+                </div>
               </div>
               <div className={tile}>
                 <div className="text-xs text-ink-3">비용 어림(누적)</div>
