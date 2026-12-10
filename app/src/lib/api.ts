@@ -210,6 +210,22 @@ export type ReaderStats = Record<string, { views: number; likes: number; days: [
 export type ChatMode = "off" | "test" | "on";
 export type ReaderQuestion = { id: number; question: string; answer: string; status: "started" | "done" | "refused" | "error"; at: string; ms: number | null; dropped: number };
 export type ReaderChat = { ready: boolean; mode: ChatMode; secret: boolean; context: boolean; today: number; questions: ReaderQuestion[] };
+/** 발행 탭 '독자 질문' — 모든 글의 질문(새 것부터), 최근 14일 날짜별 수, 전체 합계와 비용 어림(scripts/reader_stats.py chat_all) */
+export type AllQuestion = ReaderQuestion & { article: string; title: string };
+export type ReaderQuestions = {
+  ready: boolean; mode: ChatMode; today: number; daily: number; days: [string, number][]; total: number; problems: number;
+  avg_ms: number | null; cost_usd: number; unpriced: number; questions: AllQuestion[];
+};
+export async function getReaderQuestions(): Promise<ReaderQuestions> {
+  const none: ReaderQuestions = { ready: false, mode: "off", today: 0, daily: 300, days: [], total: 0, problems: 0, avg_ms: null, cost_usd: 0, unpriced: 0, questions: [] };
+  try {
+    const r = await fetch("/api/reader-questions");
+    return r.ok ? await r.json() : none;
+  } catch {
+    return none;
+  }
+}
+
 export async function getReaderChat(article: string): Promise<ReaderChat> {
   const none: ReaderChat = { ready: false, mode: "off", secret: false, context: false, today: 0, questions: [] };
   try {

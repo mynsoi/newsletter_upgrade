@@ -1691,6 +1691,8 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json(chat_log(q.get("article", [""])[0]))
         if u.path == "/api/reader-stats":
             return self.send_json(reader_stats_view())
+        if u.path == "/api/reader-questions":  # 발행 탭 '독자 질문' — 모든 글의 질문·날짜별 수·비용 어림
+            return self.send_json(RS.chat_all())
         if u.path == "/api/reader-chat":
             return self.send_json(reader_chat_view(q.get("article", [""])[0]))
         if u.path == "/api/log":

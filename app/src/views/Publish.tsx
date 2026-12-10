@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { IconDownload, IconExternalLink, IconEye, IconHeart, IconMail, IconSend } from "@tabler/icons-react";
+import { IconDownload, IconExternalLink, IconEye, IconHeart, IconMail, IconMessage, IconSend } from "@tabler/icons-react";
 import AITextLoading from "@/components/kokonutui/ai-text-loading";
 import { PillTabs } from "@/components/ui/tabs";
 import { Chip } from "@/components/studio/bits";
 import { Cover } from "@/views/Articles";
-import { act, articleTitle, getReaderChat, getReaderStats, img, openLog, runningJob, type Article, type ChatMode, type ReaderChat, type ReaderStats, type State } from "@/lib/api";
+import { act, articleTitle, getReaderChat, getReaderQuestions, getReaderStats, img, openLog, runningJob, type Article, type AllQuestion, type ChatMode, type ReaderChat, type ReaderQuestions, type ReaderStats, type State } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,10 +16,12 @@ import { cn } from "@/lib/utils";
 const pubUrl = (k: string, f: string, v: number) => `/publish/${encodeURIComponent(k)}/${f}?v=${v}`;
 const split = (s: string) => s.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean);
 const heroOf = (a: Article) => a.confirmed?.hero || a.hero;
+const QUESTIONS = "questions"; // 글 이름 자리에 오는 값 — 글 이름은 m-…·날짜로 시작해 겹치지 않는다
 
 export default function Publish({ state, id, refresh, go }: { state: State; id?: string; refresh: () => void; go: (h: string) => void }) {
   const list = state.articles.filter((a) => a.confirmed).sort((x, y) => (y.confirmed!.date + y.at).localeCompare(x.confirmed!.date + x.at));
-  const a = list.find((x) => x.id === id) ?? list[0];
+  const asking = id === QUESTIONS; // '독자 질문' 화면(#/publish/questions) — 글 대신 모든 글의 질문을 본다
+  const a = asking ? undefined : (list.find((x) => x.id === id) ?? list[0]);
   // 발행 사이트의 조회수·좋아요 — 탭을 열 때와 1분마다(서버도 1분에 한 번만 DB를 읽는다)
   const [stats, setStats] = useState<ReaderStats>({});
   useEffect(() => {
@@ -34,6 +36,13 @@ export default function Publish({ state, id, refresh, go }: { state: State; id?:
         <h1 className="mb-8 px-2 text-4xl font-bold tracking-tight text-ink">
           발행 <span className="tabular-nums text-ink-3">{list.length}</span>
         </h1>
+        <button
+          onClick={() => go(`#/publish/${QUESTIONS}`)}
+          className={cn("mb-4 flex w-full items-center gap-3 rounded-xl border border-line p-3 text-left text-sm font-medium text-ink transition hover:bg-soft", asking && "bg-soft")}
+        >
+          <IconMessage className="size-5 shrink-0 text-ink-3" /> 독자 질문
+          <span className="ml-auto text-xs font-normal text-ink-3">모든 글</span>
+        </button>
         <div className="space-y-1.5">
           {list.map((x) => (
             <button
@@ -60,13 +69,13 @@ export default function Publish({ state, id, refresh, go }: { state: State; id?:
           {!list.length && <p className="px-2 text-sm text-ink-3">확정한 글 없음</p>}
         </div>
       </aside>
-      {a && <Detail key={a.id} a={a} state={state} refresh={refresh} stat={stats[a.id]} />}
+      {asking ? <Questions go={go} /> : a && <Detail key={a.id} a={a} state={state} refresh={refresh} stat={stats[a.id]} />}
     </div>
   );
 }
 
-/** 최근 14일 날짜별 조회수 막대 — 기록이 없는 날은 0. 날짜는 한국 기준(서버가 세는 날짜와 같게) */
-function ViewBars({ days }: { days: [string, number][] }) {
+/** 최근 14일 날짜별 막대(조회수, 또는 what으로 이름을 준 수) — 기록이 없는 날은 0. 날짜는 한국 기준(서버가 세는 날짜와 같게) */
+function ViewBars({ days, what = "조회" }: { days: [string, number][]; what?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const by = new Map(days);
   const now = Date.now() + 9 * 3600 * 1000;
@@ -89,11 +98,11 @@ function ViewBars({ days }: { days: [string, number][] }) {
             <div className="text-neutral-400 dark:text-neutral-500">{label(row[hover][0])}</div>
             <div className="mt-0.5 flex items-center gap-1.5 font-semibold tabular-nums text-white dark:text-neutral-900">
               <span className="size-2 rounded-full bg-emerald-400 dark:bg-emerald-600" />
-              조회 {row[hover][1].toLocaleString()}
+              {what} {row[hover][1].toLocaleString()}
             </div>
           </div>
         )}
-        <div className="flex h-16 gap-1" role="img" aria-label="최근 14일 날짜별 조회수">
+        <div className="flex h-16 gap-1" role="img" aria-label={`최근 14일 날짜별 ${what} 수`}>
           {row.map(([d, n], i) => (
             <div key={d} onMouseEnter={() => setHover(i)} className="flex min-w-0 flex-1 cursor-default flex-col">
               <div className="flex min-h-0 flex-1 flex-col justify-end">
@@ -116,7 +125,7 @@ function ViewBars({ days }: { days: [string, number][] }) {
       </div>
       <div className="mt-1 flex justify-between text-xs tabular-nums text-ink-3">
         <span>{row[0][0].slice(5)}</span>
-        <span>최근 14일 조회</span>
+        <span>최근 14일 {what}</span>
         <span>{row[13][0].slice(5)}</span>
       </div>
     </div>
@@ -199,26 +208,126 @@ function Chatbot({ id }: { id: string }) {
         {data.questions.length > 0 ? (
           <ul className="mt-2 max-h-[28rem] space-y-2 overflow-y-auto">
             {data.questions.map((x) => (
-              <li key={x.id} className="rounded-xl bg-soft p-3">
-                <button onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id} className="block w-full text-left">
-                  <span className="block break-words font-medium leading-snug text-ink">{x.question}</span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-ink-3">
-                    <span className="whitespace-nowrap">{chatTime(x.at)}</span>
-                    {x.ms != null && <span className="whitespace-nowrap">{(x.ms / 1000).toFixed(1)}초</span>}
-                    {x.status === "refused" && <Chip className="py-0">모델이 거절</Chip>}
-                    {x.status === "error" && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">실패</Chip>}
-                    {x.status === "started" && <Chip className="py-0">끊김</Chip>}
-                    {x.dropped > 0 && <Chip className="border-amber-300/40 bg-amber-500/15 py-0 text-amber-700 dark:text-amber-200">원문 겹침 {x.dropped}문장 뺌</Chip>}
-                  </span>
-                </button>
-                {open === x.id && <p className="mt-2 whitespace-pre-wrap break-words border-t border-line pt-2 leading-relaxed text-ink-2">{x.answer || "답변 없음"}</p>}
-              </li>
+              <QuestionRow key={x.id} x={x} open={open === x.id} toggle={() => setOpen(open === x.id ? null : x.id)} />
             ))}
           </ul>
         ) : (
           <p className="mt-2 text-ink-3">아직 질문이 없습니다.</p>
         )}
       </div>
+    </div>
+  );
+}
+
+const needsLook = (x: { status: string; dropped: number }) => x.status !== "done" || x.dropped > 0;
+
+/** 질문 한 줄 — 누르면 답변이 펼쳐진다. 글별 상자(Chatbot)와 모든 글 화면(Questions)이 같이 쓴다 */
+function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderChat["questions"][number]; open: boolean; toggle: () => void; onArticle?: () => void }) {
+  return (
+    <li className="rounded-xl bg-soft p-3">
+      <button onClick={toggle} aria-expanded={open} className="block w-full text-left">
+        <span className="block break-words font-medium leading-snug text-ink">{x.question}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-ink-3">
+          <span className="whitespace-nowrap">{chatTime(x.at)}</span>
+          {x.ms != null && <span className="whitespace-nowrap">{(x.ms / 1000).toFixed(1)}초</span>}
+          {x.status === "refused" && <Chip className="py-0">모델이 거절</Chip>}
+          {x.status === "error" && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">실패</Chip>}
+          {x.status === "started" && <Chip className="py-0">끊김</Chip>}
+          {x.dropped > 0 && <Chip className="border-amber-300/40 bg-amber-500/15 py-0 text-amber-700 dark:text-amber-200">원문 겹침 {x.dropped}문장 뺌</Chip>}
+        </span>
+      </button>
+      {onArticle && "title" in x && (
+        <button onClick={onArticle} className="mt-1.5 block max-w-full truncate text-left text-xs text-ink-3 underline decoration-line underline-offset-2 hover:text-ink">
+          {x.title || x.article}
+        </button>
+      )}
+      {open && <p className="mt-2 whitespace-pre-wrap break-words border-t border-line pt-2 leading-relaxed text-ink-2">{x.answer || "답변 없음"}</p>}
+    </li>
+  );
+}
+
+/**
+ * 독자 질문 — 모든 글에 들어온 챗봇 질문·답변을 새 것부터 한 화면에서 본다(scripts/reader_stats.py chat_all).
+ * 위에는 오늘 쓴 양(하루 상한 대비), 전체 질문 수, 평균 답변 시간, 비용 어림과 최근 14일 날짜별 질문 수.
+ * '확인할 것'은 끝까지 답하지 못했거나(실패·거절·끊김) 원문과 겹쳐 문장을 뺀 질문만. 1분마다 다시 읽는다.
+ */
+function Questions({ go }: { go: (h: string) => void }) {
+  const [data, setData] = useState<ReaderQuestions | null>(null);
+  const [only, setOnly] = useState("all");
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    const load = () => getReaderQuestions().then(setData);
+    load();
+    const t = setInterval(load, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  if (!data) return <div className="min-w-0 flex-1 px-10 py-10"><AITextLoading texts={["질문 불러오는 중"]} className="text-sm" wrapperClassName="justify-start p-0" /></div>;
+  const shown = only === "look" ? data.questions.filter(needsLook) : data.questions;
+  const tile = "rounded-2xl border border-line p-4";
+  return (
+    <div className="min-w-0 flex-1 px-10 py-10">
+      <div className="mb-6 flex flex-wrap items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm text-ink-3">발행 사이트 챗봇 · {data.mode === "on" ? "켜짐" : data.mode === "test" ? "시험" : "꺼짐"}</div>
+          <h2 className="mt-1 text-2xl font-bold leading-snug tracking-tight text-ink">독자 질문</h2>
+        </div>
+        <PillTabs
+          id="questions-filter"
+          tabs={[
+            { value: "all", title: `전체 ${data.total.toLocaleString()}` },
+            { value: "look", title: `확인할 것 ${data.problems.toLocaleString()}` },
+          ]}
+          value={only}
+          onChange={setOnly}
+        />
+      </div>
+      {!data.ready ? (
+        <p className="text-sm text-ink-3">질문을 읽을 수 없습니다 — DB에 챗봇 표가 적용되기 전이거나 연결이 끊겼습니다.</p>
+      ) : (
+        <div className="flex gap-8">
+          <div className="min-w-0 flex-1">
+            {shown.length > 0 ? (
+              <ul className="space-y-2 text-sm">
+                {shown.map((x) => (
+                  <QuestionRow key={x.id} x={x} open={open === x.id} toggle={() => setOpen(open === x.id ? null : x.id)} onArticle={() => go(`#/publish/${x.article}`)} />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink-3">{only === "look" ? "확인할 질문이 없습니다." : "아직 질문이 없습니다."}</p>
+            )}
+            {only === "all" && data.total > data.questions.length && (
+              <p className="mt-3 text-xs text-ink-3">최근 {data.questions.length.toLocaleString()}건만 보여 줍니다(전체 {data.total.toLocaleString()}건).</p>
+            )}
+          </div>
+          <div className="w-80 shrink-0 space-y-3 text-sm">
+            <div className="grid grid-cols-2 gap-3">
+              <div className={tile}>
+                <div className="text-xs text-ink-3">오늘</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">{data.today}<span className="text-sm font-normal text-ink-3"> / {data.daily}</span></div>
+              </div>
+              <div className={tile}>
+                <div className="text-xs text-ink-3">전체 질문</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">{data.total.toLocaleString()}</div>
+              </div>
+              <div className={tile}>
+                <div className="text-xs text-ink-3">평균 답변 시간</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">{data.avg_ms != null ? `${(data.avg_ms / 1000).toFixed(1)}초` : "–"}</div>
+              </div>
+              <div className={tile}>
+                <div className="text-xs text-ink-3">비용 어림(누적)</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">${data.cost_usd < 0.01 && data.cost_usd > 0 ? data.cost_usd.toFixed(4) : data.cost_usd.toFixed(2)}</div>
+              </div>
+            </div>
+            <div className={tile}>
+              <ViewBars days={data.days} what="질문" />
+            </div>
+            <p className="px-1 text-xs leading-relaxed text-ink-3">
+              비용은 기록된 토큰 수에 요금표를 곱한 어림입니다(캐시에 처음 쓸 때의 할증은 빠져 조금 낮게 나옵니다).
+              {data.unpriced > 0 && ` 요금표에 없는 모델로 답한 ${data.unpriced}건은 빠졌습니다.`} 누가 물었는지는 기록하지 않습니다.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@
            챗봇(017)이 있으면 글마다 근거 자료(글 본문 + 참고 원문 전문)도 site_chat_context에 넣는다 — 이 PC에 확정 원고와
            원문 파일(sources/originals/…, git 밖)이 있는 글만. 원문 전문은 DB에만 두고 git·site/에는 올리지 않는다.
   stats()  글별 합계와 최근 날짜별 조회수 — 작업실 발행 탭이 읽는다.
+  chat_all()  모든 글의 독자 질문·날짜별 수·비용 어림 — 발행 탭의 '독자 질문' 화면.
   chat(글) · set_chat_mode(방식) · new_chat_secret()  독자 질문 보기, 챗봇 켜기·시험·끄기, Vercel에 넣을 비밀값 만들기.
 DB 연결 문자열은 환경변수 DATABASE_URL에서만 읽는다(card_search와 같이 Windows 사용자 환경변수도 본다).
 DB에 닿지 못해도 발행은 막지 않는다 — sync는 사유를 돌려주고, stats는 빈 값.
@@ -153,6 +154,54 @@ def chat(article):
                                   for i, q, a, s, at, ms, d in rows]}
     except Exception as e:  # noqa: BLE001
         print(f"독자 질문 읽기 실패: {type(e).__name__}", flush=True)
+        return empty
+
+
+CHAT_DAILY = 300  # 사이트 전체 하루 상한 — migrations/017의 site_chat_begin과 같은 값
+# 비용 어림용 요금($/100만 토큰: 입력, 출력). 캐시에서 읽은 입력은 입력 요금의 0.1배로 친다(캐시에 처음 쓸 때의 1.25배는 따로 기록하지 않아 빠진다 — 조금 낮게 나온다).
+# 요금표에 없는 모델로 답한 질문은 비용에서 빼고 그 수를 따로 알린다. 모델·요금이 바뀌면 여기를 고친다(2026-12 기준, 프롬프트 10만 토큰 이하).
+CHAT_PRICES = {"claude-haiku-5-5": (0.10, 0.50)}
+
+
+def chat_all(limit=300):
+    """발행 탭의 '독자 질문' 화면 — 모든 글의 질문을 새 것부터 limit개, 최근 14일 날짜별 수(KST), 전체 합계와 비용 어림.
+    {"ready", "mode", "today", "daily", "days": [["YYYY-MM-DD", n], …], "total", "problems", "avg_ms", "cost_usd", "unpriced",
+     "questions": [{"id", "article", "title", "question", "answer", "status", "at", "ms", "dropped"}]}
+    problems = 끝까지 답하지 못했거나(started·error·refused) 원문과 겹쳐 문장을 뺀 질문 수. 017 전이거나 닿지 못하면 ready 거짓."""
+    empty = {"ready": False, "mode": "off", "today": 0, "daily": CHAT_DAILY, "days": [], "total": 0, "problems": 0, "avg_ms": None,
+             "cost_usd": 0.0, "unpriced": 0, "questions": []}
+    kst_day = "(created_at AT TIME ZONE 'Asia/Seoul')::date"
+    try:
+        with connect() as c:
+            c.read_only = True
+            if not c.execute("SELECT to_regclass('public.site_chat_log')").fetchone()[0]:
+                return empty
+            mode = c.execute("SELECT value FROM site_settings WHERE key = 'chat'").fetchone()
+            days = c.execute(f"SELECT {kst_day} AS d, COUNT(*) FROM site_chat_log "
+                             f"WHERE {kst_day} > (now() AT TIME ZONE 'Asia/Seoul')::date - 14 GROUP BY 1 ORDER BY 1").fetchall()
+            total, problems, avg_ms = c.execute(
+                "SELECT COUNT(*), COUNT(*) FILTER (WHERE status <> 'done' OR COALESCE(dropped, 0) > 0), "
+                "AVG(ms) FILTER (WHERE status = 'done') FROM site_chat_log").fetchone()
+            cost, unpriced = 0.0, 0
+            for model, n, inp, cached, out in c.execute(
+                    "SELECT model, COUNT(*), COALESCE(SUM(input_tokens), 0), COALESCE(SUM(cached_tokens), 0), COALESCE(SUM(output_tokens), 0) "
+                    "FROM site_chat_log WHERE model IS NOT NULL GROUP BY model"):
+                if model in CHAT_PRICES:
+                    p_in, p_out = CHAT_PRICES[model]
+                    cost += ((inp - cached) * p_in + cached * p_in * 0.1 + out * p_out) / 1_000_000
+                else:
+                    unpriced += n
+            rows = c.execute("SELECT l.id, l.article_id, COALESCE(a.title, ''), l.question, l.answer, l.status, l.created_at, l.ms, l.dropped "
+                             "FROM site_chat_log l LEFT JOIN site_articles a USING (article_id) ORDER BY l.id DESC LIMIT %s", (int(limit),)).fetchall()
+            today = (c.execute("SELECT (now() AT TIME ZONE 'Asia/Seoul')::date").fetchone()[0])
+            return {"ready": True, "mode": mode[0] if mode and mode[0] in CHAT_MODES else "off",
+                    "today": next((int(n) for d, n in days if d == today), 0), "daily": CHAT_DAILY,
+                    "days": [[d.isoformat(), int(n)] for d, n in days], "total": int(total), "problems": int(problems),
+                    "avg_ms": round(float(avg_ms)) if avg_ms is not None else None, "cost_usd": round(cost, 4), "unpriced": int(unpriced),
+                    "questions": [{"id": i, "article": k, "title": t, "question": q, "answer": ans or "", "status": s, "at": at.isoformat(), "ms": ms, "dropped": d or 0}
+                                  for i, k, t, q, ans, s, at, ms, d in rows]}
+    except Exception as e:  # noqa: BLE001
+        print(f"독자 질문(전체) 읽기 실패: {type(e).__name__}", flush=True)
         return empty
 
 
