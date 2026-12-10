@@ -203,6 +203,20 @@ function Chatbot({ id }: { id: string }) {
         </p>
       )}
       {err && <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">{err}</p>}
+      {data.context && (
+        <div className="mt-3 border-t border-line pt-3">
+          <div className="text-xs font-medium text-ink-2">대화창에 보이는 추천 질문</div>
+          {data.suggestions?.length ? (
+            <ul className="mt-2 space-y-1 text-ink-2">
+              {data.suggestions.map((q) => (
+                <li key={q} className="break-words leading-snug">· {q}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-ink-3">아직 없습니다 — 원고와 원문이 있는 PC에서 python -I scripts/publish.py refresh 를 돌리면 만들어집니다.</p>
+          )}
+        </div>
+      )}
       <div className="mt-3 border-t border-line pt-3">
         <div className="text-xs font-medium text-ink-2">이 글의 독자 질문 <span className="tabular-nums text-ink-3">{data.questions.length}</span></div>
         {data.questions.length > 0 ? (

@@ -209,7 +209,7 @@ export type ReaderStats = Record<string, { views: number; likes: number; days: [
 /** 발행 사이트의 챗봇(작업실용) — 켜짐 여부·준비 상태와 이 글에 들어온 독자 질문. ready가 거짓이면 아직 쓸 수 없다(DB 적용 전·연결 실패) */
 export type ChatMode = "off" | "test" | "on";
 export type ReaderQuestion = { id: number; question: string; answer: string; status: "started" | "done" | "refused" | "error"; at: string; ms: number | null; dropped: number };
-export type ReaderChat = { ready: boolean; mode: ChatMode; secret: boolean; context: boolean; today: number; questions: ReaderQuestion[] };
+export type ReaderChat = { ready: boolean; mode: ChatMode; secret: boolean; context: boolean; suggestions?: string[]; today: number; questions: ReaderQuestion[] };
 /** 발행 탭 '독자 질문' — 모든 글의 질문(새 것부터), 최근 14일 날짜별 수, 전체 합계와 비용 어림(scripts/reader_stats.py chat_all) */
 export type AllQuestion = ReaderQuestion & { article: string; title: string };
 export type ReaderQuestions = {
