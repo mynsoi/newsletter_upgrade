@@ -19,6 +19,8 @@
   CHAT_SECRET                       DB 함수가 확인하는 비밀값 — python -I scripts/reader_stats.py chat-secret 이 만들어 준다
   SUPABASE_URL · SUPABASE_ANON_KEY  api/reader.py와 같은 값
   CHAT_MODEL(기본 claude-haiku-5-5) · CHAT_EFFORT(기본 low)   바꿔 보고 싶을 때만
+환경변수는 다음 배포부터 적용된다(대시보드의 Redeploy는 vercel.json의 ignoreCommand에 막힌다) — 값을 넣거나 바꾼 뒤에는 api/나 site/를 바꾼 커밋을 올린다.
+  2026-12-10 ANTHROPIC_API_KEY·CHAT_SECRET을 넣고 이 줄을 더해 배포를 일으켰다.
 패키지: anthropic(저장소 루트 requirements.txt). ASGI 앱(app)으로 써서 답변을 쓰는 대로 흘려보낸다.
 """
 import asyncio
