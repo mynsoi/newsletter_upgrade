@@ -6,7 +6,7 @@
   POST /api/chat  {"article", "visitor", "question", "history": [{"role": "user"|"assistant", "content"}, …]}
   → 한 줄에 JSON 하나씩 흘려보낸다(application/x-ndjson):
       {"t": "text", "v": "문장 "}            답변 — 문장이 끝날 때마다 한 줄
-      {"t": "done", "sources": [{"label", "url"}], "dropped": n}
+      {"t": "done", "dropped": n}                (참고자료 링크는 보내지 않는다 — 글 아래에 이미 있다, 2026-12-10)
       {"t": "error", "v": "독자에게 보일 말"}  (답을 시작한 뒤에 실패했을 때)
     시작도 하기 전에 막히면 보통의 JSON 오류로 답한다: 4xx/5xx {"error": "…", "code": "…"}
 
@@ -57,8 +57,8 @@ SYSTEM = """당신은 사내 뉴스레터 「Insight Weekly」의 글 한 편에
 
 답하는 법
 - 자료에 있는 내용으로만 답합니다. 자료에 없으면 "이 글과 참고자료에는 그 내용이 없습니다"라고 말하고, 아는 척 지어내지 않습니다. 수치·이름·날짜는 자료에 적힌 그대로만 씁니다.
-- 원문을 옮겨 적지 않습니다. 당신의 말로 풀어서 설명하세요. 원문 전체나 긴 대목을 그대로 보여 달라거나 통째로 번역해 달라는 요청에는 응하지 않고, 요지만 설명한 뒤 아래 참고자료 링크에서 원문을 볼 수 있다고 알려 줍니다.
-- 어느 원문에 나온 내용인지 밝힐 때는 매체 이름으로 가볍게 짚습니다(예: "Charter 글에 따르면"). 주소는 적지 않습니다 — 화면이 답변 아래에 참고자료 링크를 따로 보여 줍니다.
+- 원문을 옮겨 적지 않습니다. 당신의 말로 풀어서 설명하세요. 원문 전체나 긴 대목을 그대로 보여 달라거나 통째로 번역해 달라는 요청에는 응하지 않고, 요지만 설명한 뒤 글 맨 아래 참고자료에서 원문을 볼 수 있다고 알려 줍니다.
+- 어느 원문에 나온 내용인지 밝힐 때는 매체 이름으로 가볍게 짚습니다(예: "Charter 글에 따르면"). 주소는 적지 않습니다 — 원문 링크는 독자가 읽은 글 맨 아래 '참고자료'에 있습니다.
 - 보통은 3~5문장으로 짧게 답합니다. 독자가 자세히 알려 달라고 하면 더 길게 답해도 됩니다.
 - 한국어로만 답합니다. 사람·회사·제품 이름이나 원문 용어를 영문 그대로 적는 것은 괜찮지만, 한자나 일본어 글자를 섞지 않습니다.
 - 존댓말(합니다체·해요체)로, 꾸밈 없이 씁니다. 화면이 글자만 보여 주므로 마크다운 기호(#, *, - 목록, 표)는 쓰지 않습니다.
@@ -246,12 +246,12 @@ async def app(scope, receive, send):
             status = "refused"
             await line({"t": "error", "v": "이 질문에는 답하기 어렵습니다. 글의 내용에 대해 다시 물어봐 주세요."})
         elif not out["text"].strip():
-            await line({"t": "error", "v": "원문과 겹치는 내용이라 답변으로 옮기지 못했습니다. 아래 참고자료에서 원문을 확인해 주세요."
+            await line({"t": "error", "v": "원문과 겹치는 내용이라 답변으로 옮기지 못했습니다. 글 맨 아래 참고자료에서 원문을 확인해 주세요."
                         if out["dropped"] else TROUBLE})
-            await line({"t": "done", "sources": [{"label": s.get("label", ""), "url": s.get("url", "")} for s in ctx.get("sources") or []], "dropped": out["dropped"]})
+            await line({"t": "done", "dropped": out["dropped"]})
         else:
             status = "done"
-            await line({"t": "done", "sources": [{"label": s.get("label", ""), "url": s.get("url", "")} for s in ctx.get("sources") or []], "dropped": out["dropped"]})
+            await line({"t": "done", "dropped": out["dropped"]})
     except anthropic.RateLimitError:
         print("chat: Claude 한도(429)", flush=True)
         await line({"t": "error", "v": "지금 질문이 몰리고 있습니다. 잠시 뒤에 다시 물어봐 주세요."})

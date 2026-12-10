@@ -78,9 +78,6 @@
       ".rq-wait i{width:6px;height:6px;border-radius:50%;background:var(--ink-muted,#6E7278);animation:rq-blink 1.2s infinite both}" +
       ".rq-wait i:nth-child(2){animation-delay:.2s}.rq-wait i:nth-child(3){animation-delay:.4s}" +
       "@keyframes rq-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}" +
-      ".rq-refs{align-self:flex-start;max-width:88%;margin:-4px 0 2px;font-size:12px;line-height:1.6;color:var(--ink-muted,#6E7278)}" +
-      ".rq-refs a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
-      ".rq-refs a:hover{color:var(--accent,#0B6E4F)}" +
       ".rq-form{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line,#DFE1E5)}" +
       ".rq-form textarea{flex:1;box-sizing:border-box;min-height:44px;max-height:120px;resize:none;border:1px solid var(--line,#DFE1E5);border-radius:14px;background:var(--surface,#fff);" +
       "color:var(--ink,#101114);font:inherit;font-size:15px;line-height:1.5;padding:10px 12px;outline:none;overflow-y:hidden}" +
@@ -141,7 +138,7 @@
   }
 
   /* 챗봇 — 오른쪽 아래 버튼을 누르면 대화창이 열린다. 답변은 문장 단위로 흘러온다(한 줄에 JSON 하나).
-     앞선 대화(history)는 이 창이 들고 있다가 질문과 함께 보낸다. 글자는 textContent로만 넣는다. */
+     참고자료 링크는 답변에 붙이지 않는다(글 아래에 이미 있다 — 2026-12-10 사용자). 앞선 대화(history)는 이 창이 들고 있다가 질문과 함께 보낸다. 글자는 textContent로만 넣는다. */
   function chat(id, who) {
     function node(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
     var ICON_ASK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5a2 2 0 0 1-2-2z"/></svg>';
@@ -167,7 +164,7 @@
     panel.appendChild(head); panel.appendChild(log); panel.appendChild(form);
     document.body.appendChild(open); document.body.appendChild(panel);
 
-    var history = [], busy = false, cited = false;  // 참고자료 링크는 첫 답변 아래에 한 번만
+    var history = [], busy = false;
     function bottom() { log.scrollTop = log.scrollHeight; }
     function check() { send.disabled = busy || !input.value.trim(); }
     function grow() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 120) + "px"; input.style.overflowY = input.scrollHeight + 2 > 120 ? "auto" : "hidden"; }
@@ -183,20 +180,6 @@
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) ask(); }
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); if (!send.disabled) ask(); });
-
-    function refs(list) {
-      var withUrl = (list || []).filter(function (r) { return r.url; });
-      if (cited || !withUrl.length) return;
-      cited = true;
-      var box = node("div", "rq-refs", "참고자료: ");
-      withUrl.forEach(function (r, i) {
-        if (i) box.appendChild(document.createTextNode(" · "));
-        var a = node("a", "", r.label || r.url);
-        a.href = r.url; a.target = "_blank"; a.rel = "noopener";
-        box.appendChild(a);
-      });
-      log.appendChild(box);
-    }
 
     function ask() {
       var q = input.value.trim();
@@ -216,7 +199,6 @@
         try { m = JSON.parse(line); } catch (e) { return; }
         if (m.t === "text") { if (!text) bot.textContent = ""; text += m.v; bot.textContent = text; }
         else if (m.t === "error") fail(m.v);
-        else if (m.t === "done") refs(m.sources);
         bottom();
       }
       fetch("/api/chat/", { method: "POST", headers: { "Content-Type": "application/json" },
