@@ -78,7 +78,8 @@ body {
 .hero {
   position: relative;
   width: 100%;  /* body 바로 아래라 100%가 화면 폭 — 100vw는 Windows 세로 스크롤바만큼 가로로 넘친다 */
-  aspect-ratio: 16 / 7;
+  /* 폭은 꽉 채우고 높이만 낮은 띠로(Offpiste 아티클 헤더 느낌) — 16:7이면 1920px 화면에서 830px이 돼 첫 화면을 다 덮었다 */
+  height: clamp(280px, 22vw, 420px);
   overflow: hidden;
 }
 .hero img {
@@ -329,7 +330,7 @@ body {
     --gutter: 18px;
   }
   .hero {
-    aspect-ratio: 16 / 10;
+    height: 240px;
   }
   .hero-title {
     font-size: 26px;
@@ -350,6 +351,7 @@ body {
 .email-capture .site-header { position: static; backdrop-filter: none; }
 .email-capture .site-wordmark { font-size: 20px; }
 .email-capture .site-header-meta { font-size: 19.5px; }
+.email-capture .hero { height: auto; aspect-ratio: 16 / 7; }  /* 메일은 800px 캡처라 예전 비율(350px) 그대로 */
 .email-capture .hero-kicker { font-size: 19.5px; }
 .email-capture .hero-title { font-size: 36px; line-height: 1.3; }
 .email-capture .tag { font-size: 19.5px; }
