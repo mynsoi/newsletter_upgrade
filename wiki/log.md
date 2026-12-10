@@ -1,6 +1,9 @@
 # 위키 이력
 
 ## 2026-12-10 10:21
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 51 · 137s
+
+## 2026-12-10 10:21
 - 묶기 붙임 dbr/0393 → 주제/bain-insights-0013.md
 - 묶기 붙임 flex-blog/0050 → 주제/mit-tech-review-0006.md
 - 묶기 붙임 openai-news/0055, knowledge-wharton/0028 → 주제/one-useful-thing-0002.md
