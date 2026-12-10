@@ -329,16 +329,16 @@ function Questions({ go }: { go: (h: string) => void }) {
                 <div className="text-xs text-ink-3">평균 답변 시간</div>
                 <div className="mt-1 text-xl font-semibold tabular-nums text-ink">{data.avg_ms != null ? `${(data.avg_ms / 1000).toFixed(1)}초` : "–"}</div>
               </div>
+              <div className={tile}>
+                <div className="text-xs text-ink-3">비용 어림(누적)</div>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">${data.cost_usd < 0.01 && data.cost_usd > 0 ? data.cost_usd.toFixed(4) : data.cost_usd.toFixed(2)}</div>
+              </div>
               <div className={cn(tile, "col-span-2")}>
                 <div className="text-xs text-ink-3">독자 평가</div>
                 <div className="mt-1 flex items-baseline gap-4 tabular-nums text-ink">
                   <span><span className="text-xl font-semibold">{(data.liked ?? 0).toLocaleString()}</span> <span className="text-sm text-ink-3">도움이 됐어요</span></span>
                   <span><span className="text-xl font-semibold">{(data.disliked ?? 0).toLocaleString()}</span> <span className="text-sm text-ink-3">아쉬워요</span></span>
                 </div>
-              </div>
-              <div className={tile}>
-                <div className="text-xs text-ink-3">비용 어림(누적)</div>
-                <div className="mt-1 text-xl font-semibold tabular-nums text-ink">${data.cost_usd < 0.01 && data.cost_usd > 0 ? data.cost_usd.toFixed(4) : data.cost_usd.toFixed(2)}</div>
               </div>
             </div>
             <div className={tile}>
