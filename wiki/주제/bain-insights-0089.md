@@ -7,7 +7,7 @@ audience: 팀장급
 center: bain-insights/0089
 status: 쓸 수 있음
 used_in: []
-timestamp: 2026-11-24
+timestamp: 2026-12-10
 ---
 
 # AI가 보안 취약점을 빨리 찾아낼수록 수정 속도와 변경의 안전성을 함께 높이지 못한 조직은 대응 자체로 새 장애를 만들 수 있다.
@@ -20,6 +20,7 @@ AI가 보안 취약점을 빨리 찾아낼수록 수정 속도와 변경의 안�
 
 ## 사례
 - [bain-insights/0089] (중심) 베인은 AI로 취약점 수정 압박이 커진 금융사에서 검증 부족의 장애가 다음 보안 대응까지 늦추는 악순환을 짚었다.
+- [openai-news/0054] (받침) OpenAI는 NemesIIS 발견 뒤 Microsoft와 대응하며 패치 적용 전 쓸 임시 보호 조치를 시험했다.
 
 ## 제목 후보
 
@@ -28,6 +29,8 @@ AI가 보안 취약점을 빨리 찾아낼수록 수정 속도와 변경의 안�
 | 원문 | 작성자 · 날짜 | 있었던 일 |
 |---|---|---|
 | [bain-insights/0089](../../sources/originals/bain-insights/0089.md) · https://www.bain.com/insights/beyond-the-outages-four-ways-financial-services-leaders-can-build-resilience-now/ |  · 2026-11-20 | (1) 11월의 한 주 동안 마이크로소프트의 Outlook과 Teams가 장애를 겪었고 미국 전역에서 항공기 운항이 중단됐다. JPMorgan Chase의 거래가 지연되었고 애플 서비스도 끊겼으며 미국 국가안보국(NSA)도 네트워크 장애를 겪었다. 서로 무관한 사건이었지만 복잡하게 얽힌 시스템에서는 일상적인 변경만으로도 광범위한 장애가 날 수 있다는 공통된 취약점이 드러났다. (2) AI가 사이버 보안 취약점을 더 빨리 찾아내면서 기술팀은 수정 조치를 더 빠르게 배포해야 하는 압박을 받고 있다. 그러나 테스트가 부족한 빠른 변경은 새 장애를 낳고, 장애 수습에 자원이 들어가 다음 취약점 대응이 어려워진다. 그렇다고 패치를 미루면 공격에 노출되므로 금융사가 악순환에 빠질 위험이 있다고 글쓴이는 짚는다. |
+| [openai-news/0054](../../sources/originals/openai-news/0054.md) · https://openai.com/index/vulnerability-response-with-ai |  · 2026-12-08 | (1) Searchlight Cyber의 Adam Kues가 Codex와 OpenAI의 Daybreak 모델로 Windows용 .NET에서 심각한 취약점 NemesIIS를 찾아 OpenAI와 공유했다. 이 취약점은 Microsoft Exchange Server와 SharePoint Server가 함께 쓰는 소프트웨어의 논리 결함이 연쇄된 것으로, 두 제품이 그 소프트웨어를 다르게 쓰기 때문에 한쪽의 취약 여부만으로는 다른 쪽의 위험을 알기 어려웠다. (2) OpenAI는 Codex로 두 제품의 바이너리를 분석하고 자체 소유 시스템의 통제된 연구 환경에서 결과를 직접 검증했다. 테스트한 Exchange 서버에서는 로그인 없이 코드를 실행(원격 코드 실행)할 수 있었고, SharePoint 서버에서는 사이트 콘텐츠를 추가하거나 편집할 권한이 있는 계정이 필요했다. 이 차이가 보안팀의 서버 우선순위와 보호 방식을 바꿀 수 있다고 설명한다. (3) OpenAI와 Searchlight Cyber는 조사 결과를 Microsoft에 공동 보고하고 미국 CISA에도 알렸다. Microsoft가 패치를 만드는 동안 OpenAI는 Codex로 실험실에서 임시 보호 조치를 설계하고 테스트했으며, 패치 적용 전 시험할 시간이 필요한 조직에 중요한 작업이라고 한다. (4) 지난 10월 Calif 연구진이 OpenAI 모델로 PHP의 심각한 취약점을 찾았다. 수정은 PHP 관리자들이 주도했고, OpenAI는 Wiz, Cloudflare 등과 대응을 조율하며 수정 사항 테스트를 돕고 취약한 PHP 버전을 가려내는 도구를 공개했다. |
 
 ## 글쓴이가 하는 말
 - [bain-insights/0089] 기술 장애가 반복되는 시대에 금융회사는 회복탄력성을 규제 대응이나 위험 축소 수단으로만 볼 것이 아니라 고객 신뢰와 수익을 지키는 경쟁력으로 다시 봐야 한다는 주장이다. 그러려면 사업 책임자가 보호 수준을 정하고, 핵심 서비스를 실제로 시험하고, 새 기술을 도입할 때부터 장애 대비를 요건으로 삼아야 한다고 말한다.
+- [openai-news/0054] 널리 쓰이는 소프트웨어에서 취약점이 발견되면 여러 조직이 함께 움직여야 방어 속도가 정해지며, AI가 취약점을 찾는 속도를 높이는 만큼 공격자도 같은 능력을 쓰게 되어 방어자가 앞설 시간은 줄어든다는 주장이다. 그래서 취약점 발견부터 수정이 현장 시스템에 적용되기까지의 시간을 줄이는 것이 핵심 성과 지표라고 말한다.

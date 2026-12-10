@@ -1,5 +1,41 @@
 # 위키 이력
 
+## 2026-12-10 10:21
+- 묶기 붙임 dbr/0393 → 주제/bain-insights-0013.md
+- 묶기 붙임 flex-blog/0050 → 주제/mit-tech-review-0006.md
+- 묶기 붙임 openai-news/0055, knowledge-wharton/0028 → 주제/one-useful-thing-0002.md
+- 묶기 붙임 openai-news/0054 → 주제/bain-insights-0089.md
+- 묶기 붙임 openai-news/0056 → 주제/mckinsey-insights-0064.md
+- 묶기 붙임 carrot-global-blog/0073 → 주제/mckinsey-insights-0027.md
+- 묶기 붙임 carrot-global-blog/0071, carrot-global-blog/0072 → 주제/hbr-0015.md
+- 묶기 붙임 fastcompany-worklife/0356 → 주제/fastcompany-worklife-0251.md
+- 묶기 붙임 bain-insights/0096 → 주제/deloitte-insights-0061.md
+- 묶기 붙임 ai-lab-enterprise-reports/0027 → 주제/bcg-publications-0495.md
+- 묶기 붙임 carrot-global-blog/0070 → 주제/stanford-hai-0014.md
+- 묶기 붙임 fastcompany-worklife/0354, hrdive/0341 → 주제/hbr-korea-0316.md
+- 묶기 붙임 hrdive/0340 → 주제/deloitte-insights-0019.md
+- 묶기 붙임 hrdive/0337 → 주제/charter-0003.md
+- 묶기 붙임 mckinsey-insights/0224, bcg-publications/0544 → 주제/mit-tech-review-0062.md
+- 묶기 붙임 mckinsey-insights/0227 → 주제/bain-insights-0005.md
+- 묶기 붙임 mckinsey-insights/0226 → 주제/openai-news-0031.md
+- 묶기 붙임 mckinsey-insights/0223 → 주제/fastcompany-worklife-0036.md
+- 묶기 붙임 bcg-publications/0543 → 주제/mckinsey-insights-0045.md
+- 묶기 붙임 bcg-publications/0545 → 주제/hbr-0004.md
+- 묶기 새 주제(쓸 만함) AI의 성능을 믿을 근거는 공급자의 설명뿐 아니라 사용자가 직접 시험하고 한계를 공개할 수 있는 권리에서도 나온다. → 주제/stanford-hai-0016.md
+- 묶기 새 주제(쓸 만함) 공식 AI가 실제 업무의 불편을 해결하지 못하면 사용 금지는 활용을 멈추기보다 회사가 볼 수 없는 곳으로 옮길 수 있다. → 주제/flex-blog-0048.md
+- 묶기 새 주제(보통) 리더가 혼자 깊이 고민해도 그 고민을 구성원과 나누지 않으면 팀에는 판단의 맥락이 전달되지 않는다. → 주제/hr-bulletin-0057.md
+- 묶기 새 주제(뺌) 직원의 행복을 높이는 것과 일을 잘할 조건을 만드는 것은 같은 목표가 아닐 수 있다. → 주제/fastcompany-worklife-0360.md
+- 묶기 새 주제(보통) 새 역할에 자신 있어 보이는 사람만 고르면, 지원을 받으며 그 역할로 성장할 사람을 놓칠 수 있다. → 주제/fastcompany-worklife-0358.md
+- 묶기 새 주제(쓸 만함) AI가 사람 대신 질문하면 더 솔직한 답을 얻을 수 있지만, 답변을 누가 보는지 모르는 불안까지 사라지지는 않는다. → 주제/fastcompany-worklife-0357.md
+- 묶기 새 주제(보통) AI로 만든 자료가 기존 성과 지표를 유지하더라도, 그 자료를 받는 사람의 흥미와 자신감은 떨어질 수 있다. → 주제/knowledge-wharton-0027.md
+- 묶기 새 주제(쓸 만함) 여러 조직이 같은 대상을 따로 검증하면 확인은 반복되고 개선할 시간은 줄어들지만, 검증 결과를 함께 쓰면 그 부담을 줄일 수 있다. → 주제/dbr-0396.md
+- 묶기 새 주제(보통) 전략에 대한 진짜 동의는 매끈한 선언문보다 경영진이 불편한 현실과 서로 다른 감정을 함께 다루는 과정에서 생길 수 있다. → 주제/hbr-korea-0352.md
+- 묶기 새 주제(보통) AI 개발을 멈출 기술적 능력이 있어도 경쟁사가 함께 멈출 기준이 없다면 안전을 위한 중단은 더 어려워질 수 있다. → 주제/mit-tech-review-0066.md
+- 묶기 새 주제(보통) AI가 직원의 역량을 키우더라도 그 성과로 생긴 부가 직원에게 돌아가는지는 별도의 소유 구조에 달려 있다. → 주제/fastcompany-worklife-0355.md
+- 묶기 새 주제(쓸 만함) AI 전환에서는 직급이 높은 사람이 방향을 가르치는 관계를 넘어, 먼저 실험한 직원이 리더의 판단에 참여하는 관계가 중요해진다. → 주제/hbr-korea-0351.md
+- 묶기 새 주제(쓸 만함) AI가 현장 직원에게 예측 도구를 쥐여 주면 전략은 전담 부서가 세워 전달하는 계획에서 현업이 함께 만드는 판단으로 넓어질 수 있다. → 주제/bcg-publications-0542.md
+- 주제 묶기 새 카드 51 · 붙음/새 주제 38 · 뺌 13 · 못 넣음 0 · 남음 0 · 127s
+
 ## 2026-12-08 09:37
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 11 · 63s
 
