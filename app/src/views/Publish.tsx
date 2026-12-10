@@ -248,6 +248,8 @@ function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderCh
           {x.status === "error" && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">실패</Chip>}
           {x.status === "started" && <Chip className="py-0">끊김</Chip>}
           {x.dropped > 0 && <Chip className="border-amber-300/40 bg-amber-500/15 py-0 text-amber-700 dark:text-amber-200">원문 겹침 {x.dropped}문장 뺌</Chip>}
+          {x.scope === "out" && <Chip className="border-sky-300/40 bg-sky-500/15 py-0 text-sky-700 dark:text-sky-200">글 밖 질문</Chip>}
+          {x.scope === "declined" && <Chip className="py-0">사양함</Chip>}
           {x.rating === 1 && <Chip className="border-emerald-300/40 bg-emerald-500/15 py-0 text-emerald-700 dark:text-emerald-200">독자: 도움이 됐어요</Chip>}
           {x.rating === -1 && <Chip className="border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">독자: 아쉬워요</Chip>}
         </span>
@@ -265,6 +267,7 @@ function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderCh
 /**
  * 독자 질문 — 모든 글에 들어온 챗봇 질문·답변을 새 것부터 한 화면에서 본다(scripts/reader_stats.py chat_all).
  * 위에는 오늘 쓴 양(하루 상한 대비), 전체 질문 수, 평균 답변 시간, 비용 어림과 최근 14일 날짜별 질문 수.
+ * '글 밖 질문'은 주제와 닿아 있지만 글·참고 원문에 없어 답하지 못한 질문 — 챗봇 2단계(서재 전체 검색)가 필요한지 재는 값이고, 독자가 더 궁금해하는 것의 목록이기도 하다.
  * '확인할 것'은 끝까지 답하지 못했거나(실패·거절·끊김) 원문과 겹쳐 문장을 뺐거나 독자가 '아쉬워요'를 누른 질문만. 1분마다 다시 읽는다.
  */
 function Questions({ go }: { go: (h: string) => void }) {
@@ -278,7 +281,7 @@ function Questions({ go }: { go: (h: string) => void }) {
     return () => clearInterval(t);
   }, []);
   if (!data) return <div className="min-w-0 flex-1 px-10 py-10"><AITextLoading texts={["질문 불러오는 중"]} className="text-sm" wrapperClassName="justify-start p-0" /></div>;
-  const shown = only === "look" ? data.questions.filter(needsLook) : data.questions;
+  const shown = only === "look" ? data.questions.filter(needsLook) : only === "out" ? data.questions.filter((x) => x.scope === "out") : data.questions;
   const tile = "rounded-2xl border border-line p-4";
   return (
     <div className="min-w-0 flex-1 px-10 py-10">
@@ -292,6 +295,7 @@ function Questions({ go }: { go: (h: string) => void }) {
           tabs={[
             { value: "all", title: `전체 ${data.total.toLocaleString()}` },
             { value: "look", title: `확인할 것 ${data.problems.toLocaleString()}` },
+            { value: "out", title: `글 밖 질문 ${(data.outside ?? 0).toLocaleString()}` },
           ]}
           value={only}
           onChange={setOnly}
@@ -309,7 +313,7 @@ function Questions({ go }: { go: (h: string) => void }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-ink-3">{only === "look" ? "확인할 질문이 없습니다." : "아직 질문이 없습니다."}</p>
+              <p className="text-sm text-ink-3">{only === "look" ? "확인할 질문이 없습니다." : only === "out" ? "글 밖 질문이 아직 없습니다." : "아직 질문이 없습니다."}</p>
             )}
             {only === "all" && data.total > data.questions.length && (
               <p className="mt-3 text-xs text-ink-3">최근 {data.questions.length.toLocaleString()}건만 보여 줍니다(전체 {data.total.toLocaleString()}건).</p>
@@ -332,6 +336,16 @@ function Questions({ go }: { go: (h: string) => void }) {
               <div className={tile}>
                 <div className="text-xs text-ink-3">비용 어림(누적)</div>
                 <div className="mt-1 text-xl font-semibold tabular-nums text-ink">${data.cost_usd < 0.01 && data.cost_usd > 0 ? data.cost_usd.toFixed(4) : data.cost_usd.toFixed(2)}</div>
+              </div>
+              <div className={cn(tile, "col-span-2")}>
+                <div className="text-xs text-ink-3">글 밖 질문 — 글과 참고 원문에 없어 답하지 못한 질문</div>
+                <div className="mt-1 flex items-baseline gap-2 tabular-nums text-ink">
+                  <span className="text-xl font-semibold">{(data.outside ?? 0).toLocaleString()}</span>
+                  <span className="text-sm text-ink-3">
+                    / 범위가 기록된 {(data.scoped ?? 0).toLocaleString()}건
+                    {data.scoped ? ` (${Math.round(((data.outside ?? 0) / data.scoped) * 100)}%)` : ""}
+                  </span>
+                </div>
               </div>
               <div className={cn(tile, "col-span-2")}>
                 <div className="text-xs text-ink-3">독자 평가</div>
