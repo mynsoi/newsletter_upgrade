@@ -2,6 +2,7 @@
    글 페이지: <div class="reader-bar" data-article="<글>" hidden> 에 좋아요 버튼을, 머리줄 발행일 옆(.site-header-meta)에 조회수를 넣는다.  목록 페이지: .card[data-article] 마다 수치를 붙인다.
    로그인이 없어 '같은 브라우저' 기준이다 — 브라우저에 무작위 방문자 값을 두고(iw:visitor), 조회는 글마다 하루 한 번만 센다.
    챗봇(2026-11-26): 글 페이지 오른쪽 아래의 '이 글에 대해 물어보기' — /api/chat/(api/chat.py)이 그 글과 참고 원문을 근거로 답한다.
+     대화창을 열면 그 글의 추천 질문 3개가 버튼으로 나온다(발행 때 만들어 DB에 둔 것 — 조회수 응답의 ask로 온다).
      작업실에서 켠 글에만 버튼이 보인다(시험 방식이면 주소에 ?chat=1을 붙인 사람에게만). 대화는 이 창이 열려 있는 동안만 브라우저가 들고 있다.
    모양(CSS)도 여기서 넣는다 — 이미 발행한 글의 style.css를 건드리지 않고 붙일 수 있게.
    수치를 못 받으면(API 없음·끊김) 아무것도 보이지 않는다. 작업실 미리보기에서는 모양만 보인다. */
@@ -70,6 +71,11 @@
       ".rq-close:hover{background:var(--canvas,#F7F8FA);color:var(--ink,#101114)}" +
       ".rq-log{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}" +
       ".rq-intro{font-size:12.5px;line-height:1.6;color:var(--ink-muted,#6E7278);margin:0 0 4px}" +
+      ".rq-asks{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:4px 0 2px}" +
+      ".rq-ask{max-width:100%;padding:9px 14px;border:1px solid var(--line,#DFE1E5);border-radius:14px;background:var(--surface,#fff);color:var(--ink-secondary,#3D4148);" +
+      "font:inherit;font-size:14px;line-height:1.5;text-align:left;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;transition:border-color .15s,color .15s}" +
+      ".rq-ask:hover{border-color:var(--accent,#0B6E4F);color:var(--accent,#0B6E4F)}" +
+      ".rq-ask:focus-visible{outline:2px solid var(--accent,#0B6E4F);outline-offset:2px}" +
       ".rq-msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}" +
       ".rq-msg.me{align-self:flex-end;background:var(--accent,#0B6E4F);color:#fff;border-bottom-right-radius:6px}" +
       ".rq-msg.bot{align-self:flex-start;background:var(--canvas,#F7F8FA);color:var(--ink-secondary,#3D4148);border-bottom-left-radius:6px}" +
@@ -131,7 +137,7 @@
       if (first) set(key, today());
       take(x);
       bar.hidden = views.hidden = false;
-      if (x.chat === "on" || (x.chat === "test" && /[?&]chat=1(&|$)/.test(location.search))) chat(id, who);
+      if (x.chat === "on" || (x.chat === "test" && /[?&]chat=1(&|$)/.test(location.search))) chat(id, who, x.ask);
     }, function () {
       if (PREVIEW) { paint(); bar.hidden = views.hidden = false; }  // 작업실 미리보기 — 모양만
     });
@@ -139,7 +145,7 @@
 
   /* 챗봇 — 오른쪽 아래 버튼을 누르면 대화창이 열린다. 답변은 문장 단위로 흘러온다(한 줄에 JSON 하나).
      참고자료 링크는 답변에 붙이지 않는다(글 아래에 이미 있다 — 2026-12-10 사용자). 앞선 대화(history)는 이 창이 들고 있다가 질문과 함께 보낸다. 글자는 textContent로만 넣는다. */
-  function chat(id, who) {
+  function chat(id, who, suggested) {
     function node(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
     var ICON_ASK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5a2 2 0 0 1-2-2z"/></svg>';
     var open = node("button", "rq-open");
@@ -156,6 +162,16 @@
     var log = node("div", "rq-log");
     log.setAttribute("aria-live", "polite");
     log.appendChild(node("p", "rq-intro", "이 글과 참고자료를 바탕으로 AI가 답합니다. 틀릴 수 있으니 중요한 내용은 원문에서 확인해 주세요. 질문과 답변은 서비스 개선을 위해 기록됩니다."));
+    // 추천 질문 — 발행 때 글마다 만들어 둔 것(없으면 건너뛴다). 누르면 그 질문을 바로 보내고, 첫 질문을 보낸 뒤에는 사라진다
+    var asks = node("div", "rq-asks");
+    (Array.isArray(suggested) ? suggested : []).slice(0, 3).forEach(function (q) {
+      if (typeof q !== "string" || !q.trim()) return;
+      var b = node("button", "rq-ask", q);
+      b.type = "button";
+      b.addEventListener("click", function () { if (!busy) { input.value = q; ask(); } });
+      asks.appendChild(b);
+    });
+    if (asks.children.length) log.appendChild(asks);
     var form = node("form", "rq-form"), input = node("textarea"), send = node("button", "rq-send");
     input.rows = 1; input.maxLength = 300; input.placeholder = "궁금한 점을 물어보세요"; input.setAttribute("aria-label", "질문");
     send.type = "submit"; send.disabled = true; send.setAttribute("aria-label", "보내기");
@@ -183,6 +199,7 @@
 
     function ask() {
       var q = input.value.trim();
+      if (asks.parentNode) asks.parentNode.removeChild(asks);
       busy = true; input.value = ""; grow(); check();
       log.appendChild(node("div", "rq-msg me", q));
       var bot = node("div", "rq-msg bot"), wait = node("span", "rq-wait");
