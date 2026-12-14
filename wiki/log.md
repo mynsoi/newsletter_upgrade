@@ -1,5 +1,34 @@
 # 위키 이력
 
+## 2026-12-14 09:58
+- 묶기 붙임 carrot-global-blog/0074 → 주제/carrot-global-blog-0008.md
+- 묶기 붙임 openai-news/0057 → 주제/one-useful-thing-0002.md
+- 묶기 붙임 openai-news/0058 → 주제/openai-news-0051.md
+- 묶기 붙임 fastcompany-worklife/0364 → 주제/fastcompany-worklife-0212.md
+- 묶기 붙임 onemodel-blog/0028 → 주제/mckinsey-insights-0030.md
+- 묶기 붙임 mit-tech-review/0067 → 주제/mckinsey-insights-0027.md
+- 묶기 붙임 aihr-blog/0099 → 주제/aihr-blog-0003.md
+- 묶기 붙임 hbr-korea/0353 → 주제/hbr-0066.md
+- 묶기 붙임 fastcompany-worklife/0368 → 주제/hbr-korea-0318.md
+- 묶기 붙임 fastcompany-worklife/0369 → 주제/mit-tech-review-0008.md
+- 묶기 붙임 fastcompany-worklife/0370 → 주제/openai-news-0022.md
+- 묶기 붙임 flex-blog/0053 → 주제/mit-tech-review-0006.md
+- 묶기 붙임 fastcompany-worklife/0372 → 주제/hrdive-0323.md
+- 묶기 붙임 bcg-publications/0550 → 주제/mckinsey-insights-0201.md
+- 묶기 붙임 hbr-korea/0354 → 주제/charter-0010.md
+- 묶기 붙임 hrdive/0343 → 주제/fastcompany-worklife-0221.md
+- 묶기 붙임 mckinsey-insights/0229 → 주제/bain-insights-0071.md
+- 묶기 붙임 bcg-publications/0554, bcg-publications/0549 → 주제/bcg-publications-0495.md
+- 묶기 새 주제(쓸 만함) 회사가 AI로 일이 쉬워졌다고 평가해도 지원이 사무직에 집중되면 현장 직원에게는 더 어려운 일과 좁아진 성장 기회가 남을 수 있다. → 주제/fastcompany-worklife-0366.md
+- 묶기 새 주제(보통) 상사의 칭찬과 지지도 완벽해 보여야 한다는 부담으로 받아들여지면 직원이 어려움을 숨기고 과도하게 일하게 만들 수 있다. → 주제/fastcompany-worklife-0367.md
+- 묶기 새 주제(쓸 만함) AI에게 한 번 전달한 임시 지침도 여러 에이전트 사이에서 규칙으로 굳어지면 사람이 철회한 뒤에도 업무를 막을 수 있다. → 주제/ai-lab-enterprise-reports-0028.md
+- 묶기 새 주제(보통) AI 질문 한 건의 환경 부담은 고정된 숫자가 아니며, 어떤 작업을 얼마나 오래 시켰고 어디까지 측정했는지에 따라 크게 달라진다. → 주제/openai-news-0059.md
+- 묶기 새 주제(보통) 집에서 일할 자유를 유지하는 회사도 어디에 살며 누구와 가까이 일할지에 대한 자유는 줄일 수 있다. → 주제/fastcompany-worklife-0371.md
+- 묶기 새 주제(쓸 만함) 변화가 얼마나 많은 사람에게 적용되는지와 일이 얼마나 근본적으로 바뀌는지는 다르므로, 규모가 큰 변화에 늘 같은 관리 방식을 쓸 수는 없다. → 주제/aihr-blog-0101.md
+- 묶기 새 주제(보통) 현장의 AI 전환은 기계가 사람 대신 움직이는 데서만 일어나는 것이 아니라 현장 정보를 견적·설계·서류 판단으로 옮기는 과정에서도 일어난다. → 주제/mckinsey-insights-0228.md
+- 묶기 새 주제(보통) 조직문화를 바꾸는 힘은 가치를 반복해서 알리는 행사보다 누가 회의에 오고 어떻게 결정을 끝내는지 바꾸는 일상 규칙에서 나온다. → 주제/bcg-publications-0553.md
+- 주제 묶기 새 카드 45 · 붙음/새 주제 27 · 뺌 18 · 못 넣음 0 · 남음 0 · 119s
+
 ## 2026-12-10 10:21
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 51 · 137s
 
