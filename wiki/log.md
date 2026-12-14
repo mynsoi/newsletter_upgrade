@@ -1,6 +1,9 @@
 # 위키 이력
 
 ## 2026-12-14 09:58
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 45 · 130s
+
+## 2026-12-14 09:58
 - 묶기 붙임 carrot-global-blog/0074 → 주제/carrot-global-blog-0008.md
 - 묶기 붙임 openai-news/0057 → 주제/one-useful-thing-0002.md
 - 묶기 붙임 openai-news/0058 → 주제/openai-news-0051.md
