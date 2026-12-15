@@ -1,5 +1,26 @@
 # 위키 이력
 
+## 2026-12-15 09:27
+- 묶기 붙임 oecd-employment-ai/0068 → 주제/hrdive-0298.md
+- 묶기 붙임 hbr-korea/0355 → 주제/hbr-korea-0318.md
+- 묶기 붙임 hbr-korea/0356 → 주제/fastcompany-worklife-0049.md
+- 묶기 붙임 mckinsey-insights/0236 → 주제/bcg-publications-0404.md
+- 묶기 붙임 mckinsey-insights/0231 → 주제/bcg-publications-0553.md
+- 묶기 붙임 hrdive/0346 → 주제/hbr-korea-0339.md
+- 묶기 붙임 mckinsey-insights/0238 → 주제/mckinsey-insights-0027.md
+- 묶기 붙임 mckinsey-insights/0235 → 주제/hr-bulletin-0001.md
+- 묶기 붙임 mckinsey-insights/0237 → 주제/mckinsey-insights-0045.md
+- 묶기 붙임 bcg-publications/0556 → 주제/openai-news-0022.md
+- 묶기 붙임 dbr/0397 → 주제/hrdive-0029.md
+- 묶기 새 주제(보통) 직장에서 인정받는 역량은 개인의 전문 지식뿐 아니라 다른 사람과 일을 조직하고 완수하는 능력에도 있다. → 주제/oecd-employment-ai-0069.md
+- 묶기 새 주제(쓸 만함) 사람의 담당 업무가 바뀌어도 AI의 접근 권한이 그대로 남으면 정상적인 업무 요청도 보안 사고로 이어질 수 있다. → 주제/flex-blog-0054.md
+- 묶기 새 주제(보통) AI를 써 본 사람이 많아졌다는 사실과 AI가 일터의 핵심 업무에 자리 잡았다는 사실은 다르다. → 주제/oecd-employment-ai-0071.md
+- 묶기 새 주제(쓸 만함) AI 도입의 성과를 경영진의 체감으로 판단하면 현장 직원에게 늘어난 수정 작업과 업무 부담을 놓칠 수 있다. → 주제/hrdive-0349.md
+- 묶기 새 주제(보통) 사내 설문에 익명이라고 써 놓아도 응답이 누구에게 보이고 무엇을 바꾸는지 믿지 못하면 직원은 답을 걸러 낸다. → 주제/hrdive-0347.md
+- 묶기 새 주제(뺌) AI로 산업 전체의 가치가 커져도 그 가치를 기존 기업이 가져간다는 보장은 없다. → 주제/mckinsey-insights-0234.md
+- 묶기 새 주제(보통) 리더의 책임이 커질수록 직접 결정하는 양보다 다른 사람이 좋은 결정을 내릴 수 있는 기준을 만드는 일이 중요해진다. → 주제/mckinsey-insights-0240.md
+- 주제 묶기 새 카드 25 · 붙음/새 주제 19 · 뺌 6 · 못 넣음 0 · 남음 0 · 84s
+
 ## 2026-12-14 09:58
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 45 · 130s
 
