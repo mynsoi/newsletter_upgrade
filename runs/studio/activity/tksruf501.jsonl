@@ -432,3 +432,6 @@
 {"at": 1797229732, "user": "tksruf501", "article": "aside · 소스", "kind": "collect", "status": "done", "secs": 1030}
 {"at": 1797229747, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 17}
 {"at": 1797292245, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 25}
+{"at": 1797293030, "user": "tksruf501", "article": "aside · 소스", "kind": "collect", "status": "done", "secs": 684}
+{"at": 1797293053, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 24}
+{"at": 1797294461, "user": "tksruf501", "article": "주제 묶기", "kind": "wiki", "status": "done", "secs": 108}
