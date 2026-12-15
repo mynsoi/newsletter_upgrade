@@ -4,6 +4,7 @@
    챗봇(2026-11-26): 글 페이지 오른쪽 아래의 '이 글에 대해 물어보기' — /api/chat/(api/chat.py)이 그 글과 참고 원문을 근거로 답한다.
      대화창을 열면 그 글의 추천 질문 3개가 버튼으로 나온다(발행 때 만들어 DB에 둔 것 — 조회수 응답의 ask로 온다).
      답변 아래에는 '도움이 됐나요?' 엄지 두 개 — 누르면 그 질문 기록에 평가가 남는다(작업실 '독자 질문'이 아쉬운 답부터 볼 수 있게).
+     새 기능 공지: 챗봇이 켜진 글에 들어올 때마다 화면 가운데에 안내 창이 뜬다('오늘 하루 보지 않기'를 누르면 그날은 안 뜬다, NOTE_UNTIL까지).
      작업실에서 켠 글에만 버튼이 보인다(시험 방식이면 주소에 ?chat=1을 붙인 사람에게만). 대화는 이 창이 열려 있는 동안만 브라우저가 들고 있다.
    모양(CSS)도 여기서 넣는다 — 이미 발행한 글의 style.css를 건드리지 않고 붙일 수 있게.
    수치를 못 받으면(API 없음·끊김) 아무것도 보이지 않는다. 작업실 미리보기에서는 모양만 보인다. */
@@ -86,6 +87,29 @@
       ".rq-rate svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
       ".rq-rate button[aria-pressed=true] svg{fill:currentColor;fill-opacity:.18}" +
       ".rq-rate .down svg{transform:rotate(180deg)}" +
+      // 새 기능 공지(가운데 창)
+      ".rq-veil{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(16,17,20,.45);animation:rq-fade .18s ease-out}" +
+      ".rq-note{width:480px;max-width:100%;padding:28px 28px 18px;border-radius:20px;background:var(--surface,#fff);color:var(--ink,#101114);box-shadow:0 24px 60px rgba(16,17,20,.3);" +
+      "text-align:center;animation:rq-rise .22s ease-out}" +
+      ".rq-note-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--accent-soft,#DCEFE7);color:var(--accent,#0B6E4F);font-size:12.5px;font-weight:700}" +
+      ".rq-note-badge svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
+      ".rq-note h2{margin:14px 0 8px;font-size:20px;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}" +
+      ".rq-note p{margin:0;font-size:15px;line-height:1.7;color:var(--ink-secondary,#3D4148);word-break:keep-all}" +
+      ".rq-note p span{display:block}" +
+      ".rq-note-off{display:block;margin:12px auto 0;padding:6px 10px;border:0;background:none;font:inherit;font-size:13px;color:var(--ink-muted,#6E7278);" +
+      "text-decoration:underline;text-underline-offset:3px;cursor:pointer}" +
+      ".rq-note-off:hover{color:var(--ink,#101114)}" +
+      ".rq-note-off:focus-visible{outline:2px solid var(--accent,#0B6E4F);outline-offset:2px;border-radius:6px}" +
+      ".rq-note small{display:block;margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--ink-muted,#6E7278);word-break:keep-all}" +
+      ".rq-note-acts{display:flex;gap:8px;margin-top:22px}" +
+      ".rq-note-acts button{flex:1;min-height:46px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}" +
+      ".rq-note-acts .go{border:0;background:var(--accent,#0B6E4F);color:#fff}" +
+      ".rq-note-acts .no{border:1px solid var(--line,#DFE1E5);background:var(--surface,#fff);color:var(--ink-secondary,#3D4148)}" +
+      ".rq-note-acts button:hover{opacity:.9}" +
+      ".rq-note-acts button:focus-visible{outline:2px solid var(--accent,#0B6E4F);outline-offset:2px}" +
+      "@keyframes rq-fade{from{opacity:0}to{opacity:1}}" +
+      "@keyframes rq-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}" +
+      "@media (prefers-reduced-motion:reduce){.rq-veil,.rq-note{animation:none}}" +
       ".rq-msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}" +
       ".rq-msg.me{align-self:flex-end;background:var(--accent,#0B6E4F);color:#fff;border-bottom-right-radius:6px}" +
       ".rq-msg.bot{align-self:flex-start;background:var(--canvas,#F7F8FA);color:var(--ink-secondary,#3D4148);border-bottom-left-radius:6px}" +
@@ -189,11 +213,61 @@
     form.appendChild(input); form.appendChild(send);
     panel.appendChild(head); panel.appendChild(log); panel.appendChild(form);
     document.body.appendChild(open); document.body.appendChild(panel);
+    announce();
 
     var history = [], busy = false;
     function bottom() { log.scrollTop = log.scrollHeight; }
     function check() { send.disabled = busy || !input.value.trim(); }
     function grow() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 120) + "px"; input.style.overflowY = input.scrollHeight + 2 > 120 ? "auto" : "hidden"; }
+    /* 새 기능 공지 — 챗봇을 따로 알릴 길이 없어, 글에 들어올 때마다 화면 가운데에 띄운다(2026-12-15 사용자).
+       닫기·바깥 누르기·Esc·'지금 물어보기'로 닫히고, 다음에 글에 들어오면 다시 뜬다.
+       '오늘 하루 보지 않기'를 누른 브라우저에는 그날(한국 날짜)이 지날 때까지 나오지 않는다(iw:chat-note-off에 그 날짜).
+       NOTE_UNTIL(한국 날짜)이 지나면 아무에게도 나오지 않는다 — 기간을 늘리려면 이 날짜를 고치고 publish.py refresh.
+       문구는 한 줄에 한 문장(문장마다 줄을 바꾼다 — 좁은 화면에서는 문장 안에서 한 번 더 접힐 수 있다). */
+    function announce() {
+      var NOTE_UNTIL = "2027-01-12";  // 함수 안에 둔다 — 밖에 두면 위쪽의 announce() 호출이 값이 정해지기 전에 돈다
+      if (PREVIEW || today() > NOTE_UNTIL || get("iw:chat-note-off") === today()) return;
+      var veil = node("div", "rq-veil"), card = node("div", "rq-note");
+      card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "rq-note-title");
+      var badge = node("span", "rq-note-badge");
+      badge.innerHTML = ICON_ASK + "<span>새 기능</span>";
+      var title = node("h2", "", "이 글에 대해 물어볼 수 있어요");
+      title.id = "rq-note-title";
+      var text = node("p");
+      ["글을 읽다 궁금한 점이 생기면 AI에게 바로 물어보세요.", "이 글과 참고자료를 바탕으로 답해 드립니다."].forEach(function (line) { text.appendChild(node("span", "", line)); });
+      var acts = node("div", "rq-note-acts"), no = node("button", "no", "닫기"), go = node("button", "go", "지금 물어보기");
+      var off = node("button", "rq-note-off", "오늘 하루 보지 않기");
+      no.type = "button"; go.type = "button"; off.type = "button";
+      acts.appendChild(no); acts.appendChild(go);
+      card.appendChild(badge); card.appendChild(title); card.appendChild(text);
+      card.appendChild(node("small", "", "오른쪽 아래 '이 글에 대해 물어보기' 버튼으로 언제든 열 수 있어요."));
+      card.appendChild(acts); card.appendChild(off);
+      veil.appendChild(card);
+      function close(thenOpen) {
+        document.removeEventListener("keydown", onKey);
+        if (veil.parentNode) veil.parentNode.removeChild(veil);
+        if (thenOpen) show(true); else open.focus();
+      }
+      function onKey(e) {
+        if (e.key === "Escape") close(false);
+        else if (e.key === "Tab") {  // 창 안의 세 버튼만 오간다
+          e.preventDefault();
+          var order = [go, no, off], i = order.indexOf(document.activeElement);
+          order[(i + (e.shiftKey ? order.length - 1 : 1)) % order.length].focus();
+        }
+      }
+      no.addEventListener("click", function () { close(false); });
+      go.addEventListener("click", function () { close(true); });
+      off.addEventListener("click", function () { set("iw:chat-note-off", today()); close(false); });
+      veil.addEventListener("click", function (e) { if (e.target === veil) close(false); });
+      document.addEventListener("keydown", onKey);
+      setTimeout(function () {  // 글이 먼저 보이고 나서 — 들어오자마자 가리지 않게
+        if (!panel.hidden) return;  // 그사이 대화창을 열었으면 알릴 필요가 없다
+        document.body.appendChild(veil);
+        go.focus();
+      }, 700);
+    }
+
     function show(on) {
       panel.hidden = !on; open.hidden = on;
       if (on) { input.focus(); bottom(); } else { open.focus(); }
