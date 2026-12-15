@@ -1,6 +1,9 @@
 # 위키 이력
 
 ## 2026-12-15 09:27
+- 주제 묶기(이어 묶기) 1번 · 보낸 카드 25 · 96s
+
+## 2026-12-15 09:27
 - 묶기 붙임 oecd-employment-ai/0068 → 주제/hrdive-0298.md
 - 묶기 붙임 hbr-korea/0355 → 주제/hbr-korea-0318.md
 - 묶기 붙임 hbr-korea/0356 → 주제/fastcompany-worklife-0049.md
