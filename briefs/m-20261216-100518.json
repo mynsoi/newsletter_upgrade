@@ -33,5 +33,12 @@
   "of": 5
  },
  "images_done": true,
- "title": "AX 2년 차, 처음의 활력을 이어 가려면"
+ "title": "AX 2년 차, 처음의 활력을 이어 가려면",
+ "confirmed": {
+  "date": "2026-12-16",
+  "step": 5,
+  "file": "columns/2026-12-16-m-20261216-100518.md",
+  "inline": 0,
+  "internal": true
+ }
 }
