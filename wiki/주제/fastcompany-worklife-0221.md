@@ -5,8 +5,8 @@ title: AI를 도입한 조직의 초기 활력이 지속되려면 도구의 확�
 verdict: 쓸 만함
 audience: 전 직원
 center: fastcompany-worklife/0221
-status: 쓸 수 있음
-used_in: []
+status: 진행 중
+used_in: [briefs/m-20261216-100518.json]
 timestamp: 2026-12-14
 ---
 
