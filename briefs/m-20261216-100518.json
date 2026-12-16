@@ -27,5 +27,10 @@
  "target": "전 직원",
  "from_mine": "runs/mine/m-20261216-100518",
  "from_wiki": "wiki/주제/fastcompany-worklife-0221.md",
- "sources_ok": true
+ "sources_ok": true,
+ "text_pick": {
+  "n": 5,
+  "of": 5
+ },
+ "images_done": false
 }
