@@ -101,3 +101,4 @@
 {"at": 1797385319, "user": "mynsoi", "article": "m-20261216-100518", "kind": "titles", "status": "done", "secs": 42}
 {"at": 1797385434, "user": "mynsoi", "article": "m-20261216-100518", "kind": "publish", "status": "done", "secs": 28}
 {"at": 1797399633, "user": "mynsoi", "article": "m-20261216-100518", "kind": "revise", "status": "done", "secs": 35}
+{"at": 1797402063, "user": "mynsoi", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 7}
