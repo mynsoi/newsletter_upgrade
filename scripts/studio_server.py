@@ -976,7 +976,17 @@ def act_inline(a):
         picked.append({"src": src, "after": item["after"], "anchor": item["anchor"], "name": item["name"]})
     picked.sort(key=lambda x: x["after"])
     meta_update(k, inline=picked)
+    reconfirm(k)  # 확정한 뒤 고른 그림도 확정본에 들어가게(2026-12-17 — 고르기만 하면 발행 탭에 안 나왔다)
     return {"inline": picked}
+
+
+def reconfirm(k):
+    """확정한 과정이 마지막이면 확정본을 지금 그림으로 다시 만든다 — 확정 뒤 본문 그림·타이틀 그림을 바꿨을 때.
+    확정 뒤 새 과정이 있으면 손대지 않는다(바꿔 확정할 때 들어간다)."""
+    art = next((x for x in articles() if x["id"] == k), None)
+    conf = ((art or {}).get("confirmed") or {}).get("step")
+    if conf and conf == len(art["steps"]):
+        act_confirm({"article": k, "step": conf})
 
 
 def act_inline_move(a):
@@ -997,9 +1007,7 @@ def act_inline_move(a):
     picked.sort(key=lambda x: x["after"])
     meta_update(k, inline=picked)
     # 확정한 글도 옮긴다(2026-11-03 사용자) — 확정한 과정이 마지막이면 확정본을 바로 다시 만들고, 확정 뒤 새 과정이 있으면 바꿔 확정할 때 들어간다
-    conf = (art.get("confirmed") or {}).get("step")
-    if conf and conf == len(art["steps"]):
-        act_confirm({"article": k, "step": conf})
+    reconfirm(k)
     return {"inline": picked}
 
 
@@ -1140,6 +1148,7 @@ def act_restart(a):
 def act_hero(a):
     src = image_src(a["src"])
     meta_update(a["article"], hero=src)
+    reconfirm(safe_id(a["article"]))  # 확정본에 예전 타이틀 그림(confirmed.hero)이 남아 발행본이 그걸 쓰지 않게(2026-12-17)
     return {"hero": src}
 
 
