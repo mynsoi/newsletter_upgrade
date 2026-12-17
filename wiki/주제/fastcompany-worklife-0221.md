@@ -6,7 +6,7 @@ verdict: 쓸 만함
 audience: 전 직원
 center: fastcompany-worklife/0221
 status: 씀
-used_in: [briefs/m-20261216-100518.json, columns/2026-12-16-m-20261216-100518.md]
+used_in: [briefs/m-20261216-100518.json, columns/2026-12-17-m-20261216-100518.md]
 timestamp: 2026-12-14
 ---
 
