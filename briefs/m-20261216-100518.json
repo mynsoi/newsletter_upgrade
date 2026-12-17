@@ -47,5 +47,13 @@
   "site": "site/qvauxq7a4vlgiaey/m-20261216-100518",
   "eml": "publish/m-20261216-100518/newsletter.eml"
  },
- "hero": "runs/images/m-20261216-100518/20261217-104911/03.png"
+ "hero": "runs/images/m-20261216-100518/20261217-104911/03.png",
+ "inline": [
+  {
+   "src": "runs/images/m-20261216-100518/inline-20261217-105217/01.png",
+   "after": 3,
+   "anchor": "AI 도입이 소용없다는 뜻은 아닙니다. 다만 AI가 일터에 자리 잡은 이",
+   "name": "함께 찾는 일의 변화"
+  }
+ ]
 }
