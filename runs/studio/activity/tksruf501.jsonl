@@ -445,3 +445,5 @@
 {"at": 1797401973, "user": "tksruf501", "article": "aside · 소스", "kind": "collect", "status": "done", "secs": 234}
 {"at": 1797401988, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 16}
 {"at": 1797465951, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 22}
+{"at": 1797467008, "user": "tksruf501", "article": "aside · 소스", "kind": "collect", "status": "done", "secs": 954}
+{"at": 1797467033, "user": "tksruf501", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 26}
