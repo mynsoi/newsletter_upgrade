@@ -1372,7 +1372,16 @@ def reader_chat_view(k):
 
 def act_chat_mode(a):
     """챗봇 끄기·시험·켜기 — {"mode": "off"|"test"|"on"}. 모든 글에 바로 적용된다."""
-    return {"mode": RS.set_chat_mode(str(a.get("mode") or ""))}
+    return {"mode": RS.set_chat_mode(str(a.get("mode") or ""), by=SH.user())}
+
+
+def act_reader_repair(a):
+    """발행 탭 '다시 맞추기' — 발행했는데 DB에 빠진 글(발행 목록·챗봇 근거 자료)을 채운다. 있는 것은 건드리지 않는다."""
+    ok, msg = RS.repair()
+    _reader["at"] = 0.0  # 수치를 바로 다시 읽게
+    if not ok:
+        raise ValueError("채우지 못했습니다 — " + msg)
+    return {"ok": True, "message": msg}
 
 
 def act_collect(a):
@@ -1456,6 +1465,13 @@ def db_sync_loop():
             if os.environ.get("DATABASE_URL"):
                 mark_run("db-sync")
                 act_db_sync({})
+                # 발행 사이트의 빈 곳도 함께 채운다(2026-12-18) — 발행 뒤 DB 정리가 실패한 글이 있어도 몇 시간 안에 저절로 고쳐지게
+                try:
+                    ok, msg = RS.repair()
+                    if not ok or "새로 0편" not in msg or "근거 자료" in msg:
+                        print(f"발행 사이트 빈 곳 채우기: {msg}", flush=True)
+                except Exception as e:  # noqa: BLE001
+                    print(f"발행 사이트 빈 곳 채우기 실패: {e}", flush=True)
             else:
                 time.sleep(every)
         except Exception as e:  # noqa: BLE001
@@ -1614,7 +1630,7 @@ ACTIONS = {"titles": act_titles_ui, "title": act_title,
            "wiki-ingest": act_wiki_ingest, "wiki-bundle": act_wiki_bundle, "wiki-lint": act_wiki_lint, "wiki-pick": act_wiki_pick,
            "wiki-verdict": act_wiki_verdict, "mine": act_mine, "mine-swap": act_mine_swap, "mine-internal": act_mine_internal, "mine-more": act_mine_more,
            "mine-ok": act_mine_ok, "mine-take": act_mine_take, "delete": act_delete, "base": act_base, "restart": act_restart,
-           "publish-build": act_publish_build, "publish": act_publish, "chat-mode": act_chat_mode, "rule-decide": act_rule_decide, "emph": act_emph}
+           "publish-build": act_publish_build, "publish": act_publish, "chat-mode": act_chat_mode, "reader-repair": act_reader_repair, "rule-decide": act_rule_decide, "emph": act_emph}
 
 
 # ---------- 그림 축소본 ----------

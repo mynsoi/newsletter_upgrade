@@ -12,7 +12,7 @@
 DB 연결 문자열은 환경변수 DATABASE_URL에서만 읽는다(card_search와 같이 Windows 사용자 환경변수도 본다).
 DB에 닿지 못해도 발행은 막지 않는다 — sync는 사유를 돌려주고, stats는 빈 값.
 
-사용: python -I scripts/reader_stats.py sync | stats | chat-secret
+사용: python -I scripts/reader_stats.py sync | repair(빈 곳만) | stats | chat-secret
 """
 import hashlib
 import json
@@ -51,29 +51,52 @@ def site_articles():
     return out
 
 
-def sync():
-    """site/의 글 목록을 표에 맞춘다. 돌려주는 값: (성공 여부, 한 줄 설명)"""
+def sync(only_missing=False):
+    """site/의 글 목록을 표에 맞춘다. 돌려주는 값: (성공 여부, 한 줄 설명)
+    only_missing — 빈 곳만 채운다(repair): 표에 없는 글만 넣고, 근거 자료가 없는 글만 만든다. 있는 줄은 고치지 않고 내린 글 처리도 하지 않는다
+    — 아직 받지 못한 PC(site/가 뒤처진 PC)가 돌려도 남이 방금 발행한 글을 내리거나 옛 내용으로 덮지 않게."""
     rows = site_articles()
     try:
         with connect() as c:
             if not c.execute("SELECT to_regclass('public.site_articles')").fetchone()[0]:
                 return False, "site_articles 표가 아직 없습니다(migrations/014가 적용되기 전)"
-            for k, title, day in rows:
+            if only_missing:
+                have = {r[0] for r in c.execute("SELECT article_id FROM site_articles")}
+                added = [k for k, _, _ in rows if k not in have]
+                for k, title, day in rows:
+                    if k in added:
+                        c.execute("INSERT INTO site_articles (article_id, title, published_at, live) VALUES (%s, %s, %s, TRUE) "
+                                  "ON CONFLICT (article_id) DO NOTHING", (k, title, day))
+            for k, title, day in ([] if only_missing else rows):
                 c.execute("INSERT INTO site_articles (article_id, title, published_at, live) VALUES (%s, %s, %s, TRUE) "
                           "ON CONFLICT (article_id) DO UPDATE SET title = EXCLUDED.title, published_at = EXCLUDED.published_at, "
                           "live = TRUE, updated_at = CURRENT_TIMESTAMP", (k, title, day))
-            c.execute("UPDATE site_articles SET live = FALSE, updated_at = CURRENT_TIMESTAMP WHERE live AND NOT (article_id = ANY(%s))",
-                      ([k for k, _, _ in rows],))
+            if not only_missing:
+                c.execute("UPDATE site_articles SET live = FALSE, updated_at = CURRENT_TIMESTAMP WHERE live AND NOT (article_id = ANY(%s))",
+                          ([k for k, _, _ in rows],))
     except Exception as e:  # noqa: BLE001 — 발행을 막지 않는다
         return False, f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
     # 챗봇 근거 자료는 발행 목록을 커밋한 뒤 따로 — 2026-12-18: 한 트랜잭션이던 때, 동료 PC에 anthropic 패키지가 없어 추천 질문에서
     # 난 오류가 발행 목록까지 되돌렸다(새 글이 DB에 없어 조회수·좋아요·챗봇 버튼·공지창이 모두 안 뜸). 이제 근거 자료가 실패해도 글은 목록에 남는다.
     try:
         with connect() as c:
-            note = _sync_chat(c, [k for k, _, _ in rows])
+            ids = [k for k, _, _ in rows]
+            if only_missing:
+                have = {r[0] for r in c.execute("SELECT article_id FROM site_chat_context")} \
+                    if c.execute("SELECT to_regclass('public.site_chat_context')").fetchone()[0] else set()
+                ids = [k for k in ids if k not in have]
+            note = _sync_chat(c, ids) if ids or not only_missing else ""
     except Exception as e:  # noqa: BLE001
         note = f" · 주의: 챗봇 근거 자료를 넣지 못했습니다 — {type(e).__name__}: {str(e).splitlines()[0][:120] if str(e) else ''}"
+    if only_missing:
+        return True, (f"빈 곳 채움 — 발행 목록에 새로 {len(added)}편" + (f"({', '.join(added)})" if added else "") + note)
     return True, f"발행 목록 {len(rows)}편을 DB에 맞췄습니다" + note
+
+
+def repair():
+    """빈 곳만 채운다 — 발행했는데 DB에 빠진 글(발행 목록·챗봇 근거 자료)을 넣는다. 작업실이 6시간마다, 그리고 발행 탭의 '다시 맞추기'가 부른다.
+    2026-12-18: 동료 PC에서 발행 뒤 DB 정리가 실패했는데 발행은 '완료'로 끝나, 그 글만 조회수·좋아요·챗봇·공지창이 빠진 채 며칠 갔다."""
+    return sync(only_missing=True)
 
 
 # ---------- 챗봇 근거 자료 ----------
@@ -242,7 +265,7 @@ def chat(article):
             st = dict(c.execute("SELECT key, value FROM site_settings WHERE key IN ('chat', 'chat_secret_hash')").fetchall())
             rows = c.execute(f"SELECT id, question, answer, status, created_at, ms, dropped, {RATING}, {SCOPE} FROM site_chat_log l "
                              "WHERE article_id = %s ORDER BY id DESC LIMIT 100", (article,)).fetchall()
-            return {"ready": True, "mode": st.get("chat") if st.get("chat") in CHAT_MODES else "off", "secret": bool(st.get("chat_secret_hash")),
+            return {"ready": True, **_mode_info(c), "secret": bool(st.get("chat_secret_hash")),
                     "context": ctx is not None, "suggestions": (ctx[0] if ctx and isinstance(ctx[0], list) else []),
                     "today": c.execute("SELECT COUNT(*) FROM site_chat_log WHERE created_at >= "
                                        "date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul'").fetchone()[0],
@@ -295,7 +318,7 @@ def chat_all(limit=300):
             rows = c.execute(f"SELECT l.id, l.article_id, COALESCE(a.title, ''), l.question, l.answer, l.status, l.created_at, l.ms, l.dropped, {RATING}, {SCOPE} "
                              "FROM site_chat_log l LEFT JOIN site_articles a USING (article_id) ORDER BY l.id DESC LIMIT %s", (int(limit),)).fetchall()
             today = (c.execute("SELECT (now() AT TIME ZONE 'Asia/Seoul')::date").fetchone()[0])
-            return {"ready": True, "mode": mode[0] if mode and mode[0] in CHAT_MODES else "off",
+            return {"ready": True, **_mode_info(c),
                     "today": next((int(n) for d, n in days if d == today), 0), "daily": CHAT_DAILY,
                     "days": [[d.isoformat(), int(n)] for d, n in days], "total": int(total), "problems": int(problems),
                     "avg_ms": round(float(avg_ms)) if avg_ms is not None else None, "cost_usd": round(cost, 4), "unpriced": int(unpriced),
@@ -307,14 +330,23 @@ def chat_all(limit=300):
         return empty
 
 
-def set_chat_mode(mode):
-    """챗봇 켜기(on)·시험(test)·끄기(off) — 사이트 전체에 바로 적용된다."""
+def set_chat_mode(mode, by=""):
+    """챗봇 켜기(on)·시험(test)·끄기(off) — 사이트 전체에 바로 적용된다. by = 바꾼 사람(작업실의 git 사용자 이름) — 화면에 '언제 누가'로 보인다."""
     if mode not in CHAT_MODES:
         raise ValueError("잘못된 방식: " + str(mode))
     with connect() as c:
-        c.execute("INSERT INTO site_settings (key, value) VALUES ('chat', %s) "
-                  "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", (mode,))
+        for key, value in (("chat", mode), ("chat_by", (by or "알 수 없음")[:40])):
+            c.execute("INSERT INTO site_settings (key, value) VALUES (%s, %s) "
+                      "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", (key, value))
     return mode
+
+
+def _mode_info(c):
+    """챗봇 설정과 마지막 변경 {"mode", "mode_by", "mode_at"} — 바꾼 사람 기록(chat_by)은 2026-12-18부터."""
+    rows = {k: (v, at) for k, v, at in c.execute("SELECT key, value, updated_at FROM site_settings WHERE key IN ('chat', 'chat_by')")}
+    mode = rows.get("chat", ("off", None))
+    return {"mode": mode[0] if mode[0] in CHAT_MODES else "off", "mode_by": rows.get("chat_by", ("", None))[0],
+            "mode_at": mode[1].isoformat() if mode[1] else None}
 
 
 def new_chat_secret():
@@ -337,8 +369,8 @@ if __name__ == "__main__":
         f = new_chat_secret()
         print(f"비밀값을 새로 만들었습니다 — {f.relative_to(ROOT).as_posix()} 의 내용을 Vercel 환경변수 CHAT_SECRET에 넣고, 넣은 뒤 이 파일은 지우세요.", flush=True)
         sys.exit(0)
-    if cmd == "sync":
-        ok, msg = sync()
+    if cmd in ("sync", "repair"):
+        ok, msg = sync(only_missing=cmd == "repair")
         print(msg, flush=True)
         sys.exit(0 if ok else 1)
     print(json.dumps(stats(), ensure_ascii=False, indent=1))

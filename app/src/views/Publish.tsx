@@ -30,6 +30,8 @@ export default function Publish({ state, id, refresh, go }: { state: State; id?:
     const t = setInterval(load, 60_000);
     return () => clearInterval(t);
   }, []);
+  // 발행 사이트 DB에 닿았는가 — 닿지 못하면(수치가 통째로 비면) '미등록' 경고를 띄우지 않는다(헛경고 방지)
+  const statsReady = Object.keys(stats).length > 0;
   return (
     <div className="flex min-h-screen">
       <aside className="w-80 shrink-0 border-r border-line px-5 py-10">
@@ -59,6 +61,9 @@ export default function Publish({ state, id, refresh, go }: { state: State; id?:
                 <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-3">
                   <span className="whitespace-nowrap">확정 {x.confirmed!.date}</span>
                   {x.published && <Chip className="whitespace-nowrap border-emerald-300/40 bg-emerald-500/15 py-0 text-emerald-700 dark:text-emerald-200">발행 {x.published.date}</Chip>}
+                  {x.published && statsReady && !stats[x.id] && (
+                    <Chip className="whitespace-nowrap border-rose-300/40 bg-rose-500/15 py-0 text-rose-700 dark:text-rose-200">사이트 미등록</Chip>
+                  )}
                   {x.published && stats[x.id] && (
                     <span className="whitespace-nowrap tabular-nums">조회 {stats[x.id].views.toLocaleString()} · 좋아요 {stats[x.id].likes.toLocaleString()}</span>
                   )}
@@ -69,7 +74,10 @@ export default function Publish({ state, id, refresh, go }: { state: State; id?:
           {!list.length && <p className="px-2 text-sm text-ink-3">확정한 글 없음</p>}
         </div>
       </aside>
-      {asking ? <Questions go={go} /> : a && <Detail key={a.id} a={a} state={state} refresh={refresh} stat={stats[a.id]} />}
+      {asking ? <Questions go={go} /> : a && (
+        <Detail key={a.id} a={a} state={state} refresh={refresh} stat={stats[a.id]} missing={!!a.published && statsReady && !stats[a.id]}
+          reload={() => getReaderStats().then(setStats)} go={go} />
+      )}
     </div>
   );
 }
@@ -146,7 +154,39 @@ const chatTime = (at: string) =>
  * 독자는 글 페이지 오른쪽 아래 '이 글에 대해 물어보기'로 묻고, 그 글과 참고 원문을 근거로 한 답을 받는다(api/chat.py).
  * 1분마다 다시 읽는다. 누가 물었는지는 기록하지 않는다.
  */
-function Chatbot({ id }: { id: string }) {
+/**
+ * 발행했는데 사이트 DB에 빠진 글 — 조회수·좋아요·챗봇 버튼·공지창이 그 글에서만 안 뜬다(2026-12-18 동료 PC에서 발행 뒤 DB 정리 실패).
+ * '다시 맞추기'는 빈 곳만 채운다(scripts/reader_stats.py repair). 작업실이 6시간마다 저절로도 돌린다.
+ */
+function Missing({ onDone }: { onDone?: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const run = async () => {
+    setBusy(true);
+    setMsg("");
+    await act<{ message: string }>("reader-repair").then((r) => setMsg(r.message), (e) => setMsg(e.message));
+    onDone?.();
+    setBusy(false);
+  };
+  return (
+    <div className="rounded-2xl border border-rose-400/40 bg-rose-500/5 p-5 text-sm">
+      <div className="font-medium text-rose-700 dark:text-rose-200">발행은 됐지만 사이트에 등록되지 않았습니다</div>
+      <p className="mt-1 text-ink-2">이 글에서만 조회수·좋아요·챗봇 버튼·공지창이 보이지 않습니다. 발행 뒤 DB 정리가 실패한 경우입니다.</p>
+      <button onClick={run} disabled={busy}
+        className="mt-3 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-40">
+        {busy ? "맞추는 중…" : "다시 맞추기"}
+      </button>
+      {msg && <p className="mt-2 text-xs text-ink-3">{msg}</p>}
+      <p className="mt-2 text-xs text-ink-3">작업실이 6시간마다 저절로도 맞춥니다.</p>
+    </div>
+  );
+}
+
+const modeLabel = (m: ChatMode) => CHAT_MODES.find((x) => x.value === m)!.title;
+const modeChange = (d: { mode_by?: string; mode_at?: string | null }) =>
+  d.mode_at ? (d.mode_by ? `${chatTime(d.mode_at)} · ${d.mode_by}가 바꿈` : `${chatTime(d.mode_at)}에 바꿈`) : "";
+
+function Chatbot({ id, go }: { id: string; go: (h: string) => void }) {
   const [data, setData] = useState<ReaderChat | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -157,10 +197,10 @@ function Chatbot({ id }: { id: string }) {
     const t = setInterval(load, 60_000);
     return () => clearInterval(t);
   }, [id]);
-  const setMode = async (mode: ChatMode) => {
+  const repair = async () => {
     setBusy(true);
     setErr("");
-    await act("chat-mode", { mode }).catch((e) => setErr(e.message));
+    await act("reader-repair").catch((e) => setErr(e.message));
     await load();
     setBusy(false);
   };
@@ -178,20 +218,17 @@ function Chatbot({ id }: { id: string }) {
         <span className="font-medium text-ink">챗봇</span>
         <span className="ml-auto text-xs tabular-nums text-ink-3">오늘 질문 {data.today} / {CHAT_DAILY}</span>
       </div>
-      <div className="mt-3 flex rounded-full border border-line p-0.5" role="group" aria-label="챗봇 켜기">
-        {CHAT_MODES.map((m) => (
-          <button
-            key={m.value}
-            disabled={busy}
-            aria-pressed={data.mode === m.value}
-            onClick={() => data.mode !== m.value && setMode(m.value)}
-            className={cn("flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition", data.mode === m.value ? "bg-soft text-ink" : "text-ink-3 hover:text-ink")}
-          >
-            {m.title}
-          </button>
-        ))}
+      {/* 설정 버튼은 '독자 질문'(모든 글) 화면에만 둔다(2026-12-18) — 글 하나를 보다가 사이트 전체를 바꾸는 일이 없게 */}
+      <div className="mt-3 rounded-xl bg-soft p-3 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-ink-3">사이트 전체 설정</span>
+          <span className={cn("font-semibold", data.mode === "on" ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-200")}>
+            {modeLabel(data.mode)}
+          </span>
+          <button onClick={() => go(`#/publish/${QUESTIONS}`)} className="ml-auto text-ink-3 underline underline-offset-2 hover:text-ink">바꾸기</button>
+        </div>
+        <div className="mt-1 text-ink-3">{CHAT_MODES.find((m) => m.value === data.mode)!.hint}{modeChange(data) && ` ${modeChange(data)}.`}</div>
       </div>
-      <p className="mt-2 text-xs text-ink-3">{CHAT_MODES.find((m) => m.value === data.mode)!.hint} 모든 글에 적용됩니다.</p>
       {!data.secret && (
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-200">
           비밀값이 아직 없어 켜도 답하지 못합니다 — python -I scripts/reader_stats.py chat-secret 으로 만들어 Vercel의 CHAT_SECRET에 넣어 주세요.
@@ -199,7 +236,11 @@ function Chatbot({ id }: { id: string }) {
       )}
       {!data.context && (
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-200">
-          이 글은 근거 자료가 없어 질문 버튼이 보이지 않습니다 — 원고와 원문이 있는 PC에서 python -I scripts/publish.py refresh 를 돌려 주세요.
+          이 글은 근거 자료가 없어 질문 버튼이 보이지 않습니다.{" "}
+          <button onClick={repair} disabled={busy} className="font-semibold underline underline-offset-2 disabled:opacity-40">
+            {busy ? "맞추는 중…" : "다시 맞추기"}
+          </button>
+          {" "}(원고와 원문이 있는 PC에서 눌러야 채워집니다)
         </p>
       )}
       {err && <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">{err}</p>}
@@ -270,14 +311,48 @@ function QuestionRow({ x, open, toggle, onArticle }: { x: AllQuestion | ReaderCh
  * '글 밖 질문'은 주제와 닿아 있지만 글·참고 원문에 없어 답하지 못한 질문 — 챗봇 2단계(서재 전체 검색)가 필요한지 재는 값이고, 독자가 더 궁금해하는 것의 목록이기도 하다.
  * '확인할 것'은 끝까지 답하지 못했거나(실패·거절·끊김) 원문과 겹쳐 문장을 뺐거나 독자가 '아쉬워요'를 누른 질문만. 1분마다 다시 읽는다.
  */
+/** 챗봇 켜기·시험·끄기 — 사이트 전체 설정이라 '독자 질문'(모든 글) 화면에만 둔다. 마지막으로 누가 언제 바꿨는지 함께 보여 준다 */
+function ModeSwitch({ data, onChanged }: { data: ReaderQuestions; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const setMode = async (mode: ChatMode) => {
+    setBusy(true);
+    setErr("");
+    await act("chat-mode", { mode }).catch((e) => setErr(e.message));
+    onChanged();
+    setBusy(false);
+  };
+  return (
+    <div className="rounded-2xl border border-line p-4">
+      <div className="text-xs text-ink-3">챗봇 — 모든 글에 적용</div>
+      <div className="mt-2 flex rounded-full border border-line p-0.5" role="group" aria-label="챗봇 켜기">
+        {CHAT_MODES.map((m) => (
+          <button
+            key={m.value}
+            disabled={busy}
+            aria-pressed={data.mode === m.value}
+            onClick={() => data.mode !== m.value && setMode(m.value)}
+            className={cn("flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition", data.mode === m.value ? "bg-soft text-ink" : "text-ink-3 hover:text-ink")}
+          >
+            {m.title}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-ink-3">{CHAT_MODES.find((m) => m.value === data.mode)!.hint}</p>
+      {modeChange(data) && <p className="mt-1 text-xs text-ink-3">{modeChange(data)}</p>}
+      {err && <p className="mt-1 text-xs text-rose-600 dark:text-rose-300">{err}</p>}
+    </div>
+  );
+}
+
 function Questions({ go }: { go: (h: string) => void }) {
   const [data, setData] = useState<ReaderQuestions | null>(null);
   const [only, setOnly] = useState("all");
   const [open, setOpen] = useState<number | null>(null);
+  const reload = () => getReaderQuestions().then(setData);
   useEffect(() => {
-    const load = () => getReaderQuestions().then(setData);
-    load();
-    const t = setInterval(load, 60_000);
+    reload();
+    const t = setInterval(reload, 60_000);
     return () => clearInterval(t);
   }, []);
   if (!data) return <div className="min-w-0 flex-1 px-10 py-10"><AITextLoading texts={["질문 불러오는 중"]} className="text-sm" wrapperClassName="justify-start p-0" /></div>;
@@ -320,6 +395,7 @@ function Questions({ go }: { go: (h: string) => void }) {
             )}
           </div>
           <div className="w-80 shrink-0 space-y-3 text-sm">
+            <ModeSwitch data={data} onChanged={reload} />
             <div className="grid grid-cols-2 gap-3">
               <div className={tile}>
                 <div className="text-xs text-ink-3">오늘</div>
@@ -369,7 +445,9 @@ function Questions({ go }: { go: (h: string) => void }) {
   );
 }
 
-function Detail({ a, state, refresh, stat }: { a: Article; state: State; refresh: () => void; stat?: ReaderStats[string] }) {
+function Detail({ a, state, refresh, stat, missing, reload, go }: {
+  a: Article; state: State; refresh: () => void; stat?: ReaderStats[string]; missing?: boolean; reload?: () => void; go: (h: string) => void;
+}) {
   const [view, setView] = useState("web");
   const [v, setV] = useState(0); // 미리보기를 다시 만들 때마다 iframe을 새로 불러온다
   const [err, setErr] = useState("");
@@ -492,7 +570,8 @@ function Detail({ a, state, refresh, stat }: { a: Article; state: State; refresh
               </div>
             </div>
           )}
-          {a.published && <Chatbot id={a.id} />}
+          {missing && <Missing onDone={reload} />}
+          {a.published && <Chatbot id={a.id} go={go} />}
         </div>
       </div>
     </div>
