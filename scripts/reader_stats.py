@@ -64,10 +64,16 @@ def sync():
                           "live = TRUE, updated_at = CURRENT_TIMESTAMP", (k, title, day))
             c.execute("UPDATE site_articles SET live = FALSE, updated_at = CURRENT_TIMESTAMP WHERE live AND NOT (article_id = ANY(%s))",
                       ([k for k, _, _ in rows],))
-            note = _sync_chat(c, [k for k, _, _ in rows])
-        return True, f"발행 목록 {len(rows)}편을 DB에 맞췄습니다" + note
     except Exception as e:  # noqa: BLE001 — 발행을 막지 않는다
         return False, f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
+    # 챗봇 근거 자료는 발행 목록을 커밋한 뒤 따로 — 2026-12-18: 한 트랜잭션이던 때, 동료 PC에 anthropic 패키지가 없어 추천 질문에서
+    # 난 오류가 발행 목록까지 되돌렸다(새 글이 DB에 없어 조회수·좋아요·챗봇 버튼·공지창이 모두 안 뜸). 이제 근거 자료가 실패해도 글은 목록에 남는다.
+    try:
+        with connect() as c:
+            note = _sync_chat(c, [k for k, _, _ in rows])
+    except Exception as e:  # noqa: BLE001
+        note = f" · 주의: 챗봇 근거 자료를 넣지 못했습니다 — {type(e).__name__}: {str(e).splitlines()[0][:120] if str(e) else ''}"
+    return True, f"발행 목록 {len(rows)}편을 DB에 맞췄습니다" + note
 
 
 # ---------- 챗봇 근거 자료 ----------
@@ -120,7 +126,11 @@ def _claude(**kw):
 def suggest_questions(ctx):
     """글의 추천 질문 3개(대화창을 열었을 때 보여 줄 버튼) — Claude에 근거 자료를 주고 받는다. 키가 없거나 실패하면 [](추천 질문 없이 간다)."""
     import re
-    import anthropic
+    try:
+        import anthropic
+    except ImportError:  # 이 PC에 anthropic 패키지가 없다(setup-windows.ps1이 설치한다) — 추천 질문 없이 간다
+        print("추천 질문 만들기 건너뜀: anthropic 패키지가 없습니다(setup-windows.cmd를 다시 돌리면 설치됩니다)", flush=True)
+        return []
     parts = [f"<article>\n<title>{ctx.get('title', '')}</title>\n{ctx.get('body', '')}\n</article>"]
     parts += [f"<source>\n<label>{s.get('label', '')}</label>\n{s.get('text', '')}\n</source>" for s in ctx.get("sources") or []]
     req = dict(model=SUGGEST_MODEL, max_tokens=1500, output_config={"effort": "low"}, system=SUGGEST_PROMPT,
@@ -162,23 +172,36 @@ def _sync_chat(c, ids):
         except (Exception, SystemExit) as e:  # noqa: BLE001 — 이 PC에 원고·원문이 없는 글은 건너뛴다(있던 근거 자료는 그대로)
             skipped.append(f"{k}({str(e)[:50]})")
             continue
+        try:
+            ok += _put_chat(c, k, ctx)
+        except Exception as e:  # noqa: BLE001
+            skipped.append(f"{k}({type(e).__name__}: {str(e)[:50]})")
+            continue
         big += [f"{k} {len(s['text']):,}자" for s in ctx["sources"] if len(s["text"]) > BIG_SOURCE]
-        # 추천 질문 — 글·원문이 그대로면 지난번 것을 그대로 쓴다(매번 새로 만들면 질문이 바뀌고 호출도 늘어난다)
-        ctx["made_from"] = hashlib.sha256(json.dumps(ctx, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
-        old = c.execute("SELECT context FROM site_chat_context WHERE article_id = %s", (k,)).fetchone()
-        old = old[0] if old else {}
-        if old.get("suggestions") and old.get("made_from") == ctx["made_from"]:
-            ctx["suggestions"] = old["suggestions"]
-        else:
-            ctx["suggestions"] = suggest_questions(ctx)
-            asked += 1 if ctx["suggestions"] else 0
-            unasked += 0 if ctx["suggestions"] else 1
-        c.execute("INSERT INTO site_chat_context (article_id, context) VALUES (%s, %s) "
-                  "ON CONFLICT (article_id) DO UPDATE SET context = EXCLUDED.context, updated_at = now()", (k, json.dumps(ctx, ensure_ascii=False)))
-        ok += 1
+        asked += 1 if ctx.get("_asked") and ctx["suggestions"] else 0
+        unasked += 1 if ctx.get("_asked") and not ctx["suggestions"] else 0
     return (f" · 챗봇 근거 자료 {ok}편" + (f" · 추천 질문 새로 {asked}편" if asked else "")
-            + (f" · 추천 질문 못 만듦 {unasked}편(ANTHROPIC_API_KEY·연결 확인)" if unasked else "") + (f" · 건너뜀 {len(skipped)}편: {', '.join(skipped)}" if skipped else "")
+            + (f" · 추천 질문 못 만듦 {unasked}편(ANTHROPIC_API_KEY·anthropic 패키지·연결 확인)" if unasked else "")
+            + (f" · 건너뜀 {len(skipped)}편: {', '.join(skipped)}" if skipped else "")
             + (f" · 긴 원문: {', '.join(big)}" if big else ""))
+
+
+def _put_chat(c, k, ctx):
+    """글 하나의 근거 자료(+추천 질문)를 넣는다. 넣었으면 1. ctx["_asked"]는 추천 질문을 새로 만들려 했는지(DB에는 넣지 않는다)."""
+    # 추천 질문 — 글·원문이 그대로면 지난번 것을 그대로 쓴다(매번 새로 만들면 질문이 바뀌고 호출도 늘어난다)
+    ctx["made_from"] = hashlib.sha256(json.dumps(ctx, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    old = c.execute("SELECT context FROM site_chat_context WHERE article_id = %s", (k,)).fetchone()
+    old = old[0] if old else {}
+    if old.get("suggestions") and old.get("made_from") == ctx["made_from"]:
+        ctx["suggestions"] = old["suggestions"]
+    else:
+        ctx["suggestions"] = suggest_questions(ctx)
+        ctx["_asked"] = True
+    row = {x: v for x, v in ctx.items() if not x.startswith("_")}
+    c.execute("INSERT INTO site_chat_context (article_id, context) VALUES (%s, %s) "
+              "ON CONFLICT (article_id) DO UPDATE SET context = EXCLUDED.context, updated_at = now()", (k, json.dumps(row, ensure_ascii=False)))
+    c.commit()  # 글마다 커밋 — 뒤의 글에서 연결이 끊겨도 앞의 글은 남는다
+    return 1
 
 
 def stats():

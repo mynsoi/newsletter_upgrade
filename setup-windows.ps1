@@ -101,6 +101,11 @@ Step "psycopg (Supabase 원문 받기 — scripts/db_sources.py)"
 if ($LASTEXITCODE) { throw "psycopg 설치 실패" }
 Ok "psycopg $(& $Py -X utf8 -I -c 'import psycopg; print(psycopg.__version__)')"
 
+Step "anthropic (발행 때 챗봇 추천 질문 만들기 — scripts/reader_stats.py)"
+& $Py -m pip install --disable-pip-version-check -q --upgrade anthropic
+if ($LASTEXITCODE) { throw "anthropic 설치 실패" }
+Ok "anthropic $(& $Py -X utf8 -I -c 'import anthropic; print(anthropic.__version__)')"
+
 Step "작업실 화면 (app/)"
 Push-Location "$Root\app"
 try {
