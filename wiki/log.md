@@ -1,5 +1,59 @@
 # 위키 이력
 
+## 2026-12-21 11:20
+- 묶기 붙임 stanford-hai/0018 → 주제/stanford-hai-0010.md
+- 묶기 붙임 fastcompany-worklife/0400, fastcompany-worklife/0382 → 주제/fastcompany-worklife-0225.md
+- 묶기 붙임 hbr-korea/0360 → 주제/hbr-korea-0034.md
+- 묶기 붙임 flex-blog/0057, mckinsey-insights/0249 → 주제/mit-tech-review-0006.md
+- 묶기 붙임 openai-news/0070 → 주제/hrdive-0022.md
+- 묶기 붙임 innofit-blog/0043, openai-news/0064 → 주제/mit-tech-review-0043.md
+- 묶기 붙임 aihr-blog/0103 → 주제/aihr-blog-0002.md
+- 묶기 붙임 aihr-blog/0104, fastcompany-worklife/0403 → 주제/aihr-blog-0003.md
+- 묶기 붙임 hbr-korea/0358, aihr-blog/0102, hrdive/0351 → 주제/charter-0042.md
+- 묶기 붙임 stanford-hai/0020 → 주제/ai-lab-enterprise-reports-0001.md
+- 묶기 붙임 hrdive/0364 → 주제/fastcompany-worklife-0303.md
+- 묶기 붙임 mckinsey-insights/0253 → 주제/mckinsey-insights-0201.md
+- 묶기 붙임 openai-news/0066 → 주제/bain-insights-0003.md
+- 묶기 붙임 mit-tech-review/0074, mckinsey-insights/0244 → 주제/bcg-publications-0222.md
+- 묶기 붙임 bain-insights/0099 → 주제/charter-0003.md
+- 묶기 붙임 bain-insights/0101, openai-news/0068, mckinsey-insights/0251, fastcompany-worklife/0383, mckinsey-insights/0245 → 주제/bcg-publications-0495.md
+- 묶기 붙임 bain-insights/0100, hrdive/0369 → 주제/hrdive-0029.md
+- 묶기 붙임 hrdive/0358 → 주제/hrdive-0326.md
+- 묶기 붙임 hrdive/0359 → 주제/dbr-0268.md
+- 묶기 붙임 stanford-hai/0017 → 주제/bain-insights-0089.md
+- 묶기 붙임 openai-news/0069 → 주제/bain-insights-0005.md
+- 묶기 붙임 fastcompany-worklife/0392 → 주제/hrdive-0323.md
+- 묶기 붙임 openai-news/0060 → 주제/hbr-korea-0038.md
+- 묶기 붙임 fastcompany-worklife/0384, hrdive/0352 → 주제/fastcompany-worklife-0212.md
+- 묶기 붙임 hrdive/0354 → 주제/hbr-0016.md
+- 묶기 붙임 mckinsey-insights/0247 → 주제/bcg-publications-0431.md
+- 묶기 붙임 dbr/0403 → 주제/dbr-0271.md
+- 묶기 붙임 dbr/0402 → 주제/ai-lab-enterprise-reports-0006.md
+- 묶기 붙임 dbr/0400 → 주제/fastcompany-worklife-0196.md
+- 묶기 붙임 dbr/0399 → 주제/ai-lab-enterprise-reports-0022.md
+- 묶기 새 주제(쓸 만함) 유능한 AI를 여러 개 붙여 놓아도 서로의 작업을 조율하지 못하면 혼자 일할 때보다 결과가 나빠질 수 있다. → 주제/stanford-hai-0019.md
+- 묶기 새 주제(쓸 만함) AI의 답변이 직접 조작하는 화면으로 바뀌면 정보를 읽는 일도 조건을 바꾸며 비교하고 확인하는 일로 넓어진다. → 주제/openai-news-0072.md
+- 묶기 새 주제(쓸 만함) AI의 결과에 사람이 승인하는 절차가 남아 있어도 그 과정에서 어떤 결정이 내려졌는지 모르면 실질적인 감독은 약해질 수 있다. → 주제/openai-news-0071.md
+- 묶기 새 주제(보통) 직원의 사정을 배려한다는 이유로 의사를 묻지 않고 기회를 거두면 배려가 선택권을 빼앗는 결정이 될 수 있다. → 주제/fastcompany-worklife-0402.md
+- 묶기 새 주제(쓸 만함) 다른 회사에서 성공한 AI 활용법도 우리 회사의 성과를 막는 문제가 다르면 엉뚱한 일을 더 잘하게 만들 수 있다. → 주제/bain-insights-0103.md
+- 묶기 새 주제(뺌) 인수합병의 가치는 얼마나 큰 시너지를 약속했는지뿐 아니라 거래가 끝나기 전에 실행을 얼마나 준비했는지에 달려 있다. → 주제/mckinsey-insights-0255.md
+- 묶기 새 주제(보통) 불확실한 아이디어를 반복해서 시험한 경험은 위기가 닥쳤을 때 남보다 빨리 움직일 수 있는 준비가 된다. → 주제/mckinsey-insights-0254.md
+- 묶기 새 주제(쓸 만함) AI가 더 많은 일을 할 수 있다는 사실은 맡긴 역할의 경계를 더 잘 지킨다는 뜻이 아니다. → 주제/openai-news-0065.md
+- 묶기 새 주제(보통) 인터넷의 정보 흐름은 사람이 읽을 내용을 찾는 검색뿐 아니라 AI가 배울 자료를 모으는 활동에 의해 바뀌고 있다. → 주제/mit-tech-review-0071.md
+- 묶기 새 주제(쓸 만함) AI 에이전트가 업무를 실행하는 범위가 커질수록 어떤 지식을 근거로 판단하는지가 결과를 믿는 중요한 기준이 된다. → 주제/josh-bersin-0063.md
+- 묶기 새 주제(뺌) AI 에이전트가 스스로 일을 선택하고 비용을 쓰기 시작하면 사용 인원수로 짠 예산은 실제 지출을 통제하지 못할 수 있다. → 주제/bain-insights-0102.md
+- 묶기 새 주제(쓸 만함) AI로 업무 도구를 직접 만드는 일이 개발자의 전담 업무에서 현업 구성원의 업무 개선 방식으로 넓어지고 있다. → 주제/openai-news-0062.md
+- 묶기 새 주제(쓸 만함) AI 활용은 몇몇 대표 직무에 머무르지 않고 기존에 사용이 드물던 업무로 넓어지고 있어 특정 직군만의 변화로 보기 어렵다. → 주제/ai-lab-enterprise-reports-0029.md
+- 묶기 새 주제(보통) AI로 생산성이 높아지는 것과 그 성과가 직원의 임금 상승으로 돌아오는 것은 별개의 변화다. → 주제/fastcompany-worklife-0390.md
+- 묶기 새 주제(보통) 이미 쌓인 데이터를 더 분석하는 것만으로는 중요한 질문에 답할 수 없으며 의사결정에 필요한 데이터를 새로 만들어야 할 때도 있다. → 주제/hbr-korea-0357.md
+- 묶기 새 주제(쓸 만함) 자동화로 일을 빨리 끝낼수록 투입 시간으로 가치를 매기는 방식은 숙련과 개선의 성과를 오히려 낮게 평가할 수 있다. → 주제/fastcompany-worklife-0393.md
+- 묶기 새 주제(보통) 직원의 몰입은 더 헌신하라는 요구보다 관리자가 성장과 지원을 실제로 경험하게 할 때 생긴다. → 주제/fastcompany-worklife-0394.md
+- 묶기 새 주제(쓸 만함) AI가 같은 이름의 재무 지표를 제시해도 정의와 계산 기준이 다르면 그 숫자들을 그대로 비교할 수 없다. → 주제/mckinsey-insights-0250.md
+- 묶기 새 주제(보통) AI가 어떤 사람처럼 그럴듯하게 답하더라도 그 사람의 고유한 판단을 재현했다고 단정할 수는 없다. → 주제/mit-tech-review-0070.md
+- 묶기 새 주제(보통) 업무 도구가 많아져도 서로 연결되지 않으면 담당자는 본업보다 시스템 사이에서 정보를 옮기고 맞추는 일에 묶일 수 있다. → 주제/hrdive-0355.md
+- 묶기 새 주제(보통) 주인의식은 채용 때 요구하는 태도일 뿐 아니라 입사 후 스스로 생각하고 움직일 수 있는 환경의 문제다. → 주제/mckinsey-insights-0243.md
+- 주제 묶기 새 카드 100 · 붙음/새 주제 72 · 뺌 28 · 못 넣음 0 · 남음 2 · 246s
+
 ## 2026-12-15 09:27
 - 주제 묶기(이어 묶기) 1번 · 보낸 카드 25 · 96s
 
