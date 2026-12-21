@@ -1,6 +1,11 @@
 # 위키 이력
 
 ## 2026-12-21 11:20
+- 묶기 붙임 bcg-publications/0557 → 주제/fastcompany-worklife-0337.md
+- 묶기 새 주제(보통) AI를 중심으로 조직을 설계한다는 것은 모든 부서의 인원을 고르게 줄이는 것이 아니라 전문 인력과 위험 관리 책임의 배치를 바꾸는 일이다. → 주제/mckinsey-insights-0242.md
+- 주제 묶기 새 카드 2 · 붙음/새 주제 2 · 뺌 0 · 못 넣음 0 · 남음 0 · 26s
+
+## 2026-12-21 11:20
 - 묶기 붙임 stanford-hai/0018 → 주제/stanford-hai-0010.md
 - 묶기 붙임 fastcompany-worklife/0400, fastcompany-worklife/0382 → 주제/fastcompany-worklife-0225.md
 - 묶기 붙임 hbr-korea/0360 → 주제/hbr-korea-0034.md
