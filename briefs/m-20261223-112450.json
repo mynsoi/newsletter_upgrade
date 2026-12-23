@@ -30,9 +30,10 @@
  "title": "더하기에 앞서 빼는 일의 중요성",
  "confirmed": {
   "date": "2026-12-23",
-  "step": 9,
+  "step": 10,
   "file": "columns/2026-12-23-m-20261223-112450.md",
-  "inline": 0
+  "inline": 1,
+  "hero": "columns/img/2026-12-23-m-20261223-112450.png"
  },
  "published": {
   "date": "2026-12-23",
