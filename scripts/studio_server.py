@@ -411,9 +411,15 @@ def wiki_state(fresh):
         srcs = [tp["center"]] + [s for s in tp["sources"] if s != tp["center"]]
         rows = []
         for s in srcs:
-            a, d, _ = W.src_meta(s)
+            # 주제 지도가 이 PC에 아직 없는 원문을 가리킬 수 있다(기준 PC가 새 번호를 올린 뒤 다음 Supabase 받기 전, 2026-12-23).
+            # 그때 읽다 죽으면 /api/state 전체가 멈춰 작업실이 검은 화면이 되므로, 그 원문만 '아직 안 받음'으로 보여 준다
+            if (W.SRC / W.rel(s)).is_file():
+                a, d, _ = W.src_meta(s)
+                who = " · ".join(x for x in (a, d) if x)
+            else:
+                d, who = "", "원문 아직 안 받음 — Supabase 받기"
             c = cs.get(s, {})
-            rows.append({"path": W.rel(s), "who": " · ".join(x for x in (a, d) if x), "site": W.site_name(s), "note": c.get("있었던 일", ""),
+            rows.append({"path": W.rel(s), "who": who, "site": W.site_name(s), "note": c.get("있었던 일", ""),
                          "claim": c.get("글쓴이가 하는 말", ""), "new": W.rel(s) in fresh, "date": d[:10]})
         topics.append({
             "page": tp["page"], "field": "주제", "title": tp["title"], "thesis": tp["thesis"], "why": tp["why"],

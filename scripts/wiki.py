@@ -523,7 +523,10 @@ def ingest(paths):
 # 기본은 astra(2026-10-23 사용자 결정). --claude는 작업실 PC의 Claude 계정 로그인(claude CLI, opus), --api는 API 키로 Opus 5.5.
 
 def site_name(k):
-    t = (SRC / rel(k)).read_text(encoding="utf-8")
+    f = SRC / rel(k)
+    if not f.is_file():  # 아직 안 받은 원문(기준 PC가 막 번호를 매김) — 작업실 화면이 멈추지 않게 폴더 이름으로
+        return k.split("/")[0]
+    t = f.read_text(encoding="utf-8")
     m = re.search(r"^site_name: (.*)$", t.split("---", 2)[1], re.M) if t.startswith("---") else None
     return m.group(1).strip() if m else k.split("/")[0]
 
