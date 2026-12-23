@@ -27,5 +27,11 @@
   "of": 9
  },
  "images_done": true,
- "title": "한 해를 닫는 법, 멈출 일부터 정하기"
+ "title": "한 해를 닫는 법, 멈출 일부터 정하기",
+ "confirmed": {
+  "date": "2026-12-23",
+  "step": 9,
+  "file": "columns/2026-12-23-m-20261223-112450.md",
+  "inline": 0
+ }
 }
