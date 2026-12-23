@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I 실행에서도 title_candidates를 찾게
 import astra_limit as AL  # noqa: E402 — astra 사용 한도 안내(2026-11-24)
+import claude_cli as CC  # noqa: E402 — claude -p를 로그인 계정으로(API 키 빼기)·오류 안내(2026-12-23)
 import internal_ctx as IC  # noqa: E402 — 회사 맥락(사내 용어집·사내 자료 대목, 2026-10-23)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -222,10 +223,10 @@ def run_claude(d, prompt):
     (d / "prompt.md").write_text(prompt, encoding="utf-8")
     proc = subprocess.Popen(["claude", "-p", "--model", "opus", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
                              "--output-format", "stream-json", "--verbose", "--include-partial-messages"],
-                            cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+                            cwd=d, env=CC.env(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     proc.stdin.write(prompt)
     proc.stdin.close()
-    parts, result = [], ""
+    parts, result, error = [], "", False
     with open(d / "live.md", "w", encoding="utf-8") as live, open(d / "thinking.md", "w", encoding="utf-8") as think:
         for line in proc.stdout:
             try:
@@ -244,8 +245,14 @@ def run_claude(d, prompt):
                     think.flush()
             elif e.get("type") == "result":
                 result = e.get("result", "")
-    (d / "run.log").write_text(proc.stderr.read(), encoding="utf-8")
+                error = bool(e.get("is_error"))
+    log = proc.stderr.read()
     proc.wait()
+    if error or (not parts and CC.hint(result)):
+        # 크레딧 부족·로그인 풀림 같은 오류는 result에 오류 문장만 온다 — 원고로 저장하지 않는다(2026-12-23 "Credit balance is too low"가 초안이 됐다)
+        log += f"\n[claude 오류] {result}\n"
+        result, parts = "", []
+    (d / "run.log").write_text(log, encoding="utf-8")
     return (result or "".join(parts)).strip()
 
 
@@ -274,7 +281,12 @@ def need(text, what, d):
     '최신 원고'가 되고 작업은 완료로 보였다). 여러 편을 함께 돌릴 때는 나머지가 끝난 뒤 실패로 끝난다."""
     if not (text or "").strip():
         limit = AL.reason(Path(d) / "run.log")
-        sys.exit(f"{what} 결과가 비었음 — 원고는 그대로 둡니다. " + (limit or f"다시 실행해 주세요. 로그: {d}"))
+        try:  # run_claude가 남긴 [claude 오류] 줄만 본다(astra 로그에는 프롬프트 전체가 있어 낱말로 찾으면 엉뚱하게 걸린다)
+            errs = [l for l in (Path(d) / "run.log").read_text(encoding="utf-8", errors="replace").splitlines() if l.startswith("[claude 오류]")]
+            claude = (CC.hint("\n".join(errs)) or errs[-1][:200]) if errs else ""
+        except OSError:
+            claude = ""
+        sys.exit(f"{what} 결과가 비었음 — 원고는 그대로 둡니다. " + (limit or claude or f"다시 실행해 주세요. 로그: {d}"))
     return text
 
 

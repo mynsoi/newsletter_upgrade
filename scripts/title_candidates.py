@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I 실행에서도 astra_limit를 찾게
 import astra_limit as AL  # noqa: E402 — astra 사용 한도 안내(2026-11-24)
+import claude_cli as CC  # noqa: E402 — claude -p를 로그인 계정으로(API 키 빼기, 2026-12-23)
 
 ROOT = Path(__file__).resolve().parent.parent
 INF = ROOT / "sources" / "originals" / "infuture"
@@ -319,8 +320,9 @@ def astra(d, p):
 def claude(d, p):
     d.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(["claude", "-p", "--model", "opus", "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
-                       cwd=d, input=p, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    (d / "claude.md").write_text(r.stdout.strip(), encoding="utf-8")
+                       cwd=d, env=CC.env(), input=p, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # 실패하면(크레딧·로그인 오류) 오류 문장이 stdout으로 온다 — 후보로 남기지 않는다
+    (d / "claude.md").write_text(r.stdout.strip() if r.returncode == 0 else "", encoding="utf-8")
 
 
 if __name__ == "__main__":

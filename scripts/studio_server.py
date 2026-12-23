@@ -51,6 +51,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import wiki as W  # 주제 위키(2026-10-10 채택) — 넣은 원문·남은 원문 계산을 같이 쓴다
 import internal_ctx as IC  # 회사 맥락(2026-10-23) — 글에 딸린 사내 자료 대목
 import astra_limit as AL  # astra 사용 한도 안내(2026-11-24)
+import claude_cli as CC  # claude -p를 로그인 계정으로(API 키 빼기, 2026-12-23)
 import share as SH  # 글 공유(2026-10-26) — 글이 바뀌면 운영 브랜치에 올리고 주기적으로 받는다, 작업 중 표시
 import my_topic as MT  # 내 주제로 쓰기 — 대화 차례(turns)를 같이 읽는다
 import reader_stats as RS  # 발행 사이트의 조회수·좋아요(2026-11-20) — 발행 탭이 읽는다
@@ -114,11 +115,11 @@ def kill_tree(proc):
         pass
 
 
-def run_limited(cmd, log, minutes):
+def run_limited(cmd, log, minutes, env=None):
     """명령을 돌려 로그에 쓴다 → 성공했나. 상한을 넘거나 띄우지 못하면 로그에 사유를 남기고 False."""
     with open(log, "w", encoding="utf-8") as f:
         try:
-            proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
+            proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
                                     **({} if os.name == "nt" else {"start_new_session": True}))
         except OSError as e:
             f.write(f"\n[실행 실패] {e}\n")
@@ -148,7 +149,7 @@ def limit_note(log):
         pass
 
 
-def start(kind, target, cmd, after=None):
+def start(kind, target, cmd, after=None, env=None):
     other = SH.locked_by_other(target) if SH.is_article(target) else None
     if other:  # 다른 사용자가 이 글에서 작업 중(작업 중 표시는 git으로 받아 온 runs/columns/<글>/lock.json)
         raise ValueError(f"{other.get('user')}님이 이 글에서 작업 중입니다({other.get('kind')}) — 끝나면 다시 해 주세요")
@@ -164,7 +165,7 @@ def start(kind, target, cmd, after=None):
 
     def run():
         try:
-            ok = run_limited(cmd, log, job_minutes(kind))
+            ok = run_limited(cmd, log, job_minutes(kind), env)
         except Exception as e:  # noqa: BLE001 — 여기서 죽으면 작업이 '실행 중'으로 남는다
             ok = False
             print(f"작업 실행 실패 {kind} {target}: {e}", flush=True)
@@ -1627,7 +1628,7 @@ def act_chat(a):
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps({"role": "claude", "text": res.get("result", ""), "cost": res.get("total_cost_usd"),
                                 "at": time.time()}, ensure_ascii=False) + "\n")
-    return start("chat", k, cmd, after)
+    return start("chat", k, cmd, after, CC.env())  # 로그인 계정으로 — API 키(크레딧)를 쓰지 않게(2026-12-23)
 
 
 ACTIONS = {"titles": act_titles_ui, "title": act_title,
