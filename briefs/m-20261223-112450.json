@@ -41,5 +41,12 @@
   "eml": "publish/m-20261223-112450/newsletter.eml"
  },
  "hero": "runs/images/m-20261223-112450/20261223-143303/04.png",
- "inline": []
+ "inline": [
+  {
+   "src": "runs/images/m-20261223-112450/inline-20261223-143453/02.png",
+   "after": 6,
+   "anchor": "그리고 한 가지 더 생각해 볼 것이 있습니다. 그렇게 확보한 시간과 에너",
+   "name": "비운 자리에 시작되는 도전"
+  }
+ ]
 }
