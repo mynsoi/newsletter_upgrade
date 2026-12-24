@@ -140,3 +140,4 @@
 {"at": 1798004188, "user": "mynsoi", "article": "m-20261223-112450", "kind": "inline", "status": "done", "secs": 95}
 {"at": 1798004419, "user": "mynsoi", "article": "m-20261223-112450", "kind": "rules", "status": "done", "secs": 14}
 {"at": 1798080859, "user": "mynsoi", "article": "Supabase", "kind": "db-sync", "status": "done", "secs": 15}
+{"at": 1798080901, "user": "mynsoi", "article": "m-20261223-112450", "kind": "publish", "status": "done", "secs": 22}
