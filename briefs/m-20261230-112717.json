@@ -30,9 +30,10 @@
  "title": "2027년의 AI, 쓸수록 강해지는 데이터 플라이휠",
  "confirmed": {
   "date": "2026-12-30",
-  "step": 6,
+  "step": 7,
   "file": "columns/2026-12-30-m-20261230-112717.md",
-  "inline": 0
+  "inline": 1,
+  "hero": "columns/img/2026-12-30-m-20261230-112717.png"
  },
  "published": {
   "date": "2026-12-30",
