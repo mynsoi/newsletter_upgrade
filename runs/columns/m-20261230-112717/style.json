@@ -3,5 +3,14 @@
   "p677",
   "p711"
  ],
- "draft_refs_how": "메시지 임베딩"
+ "draft_refs_how": "메시지 임베딩",
+ "draft_shape": [
+  "",
+  ""
+ ],
+ "r4_refs": [
+  "p569",
+  "p578"
+ ],
+ "r4_refs_how": "메시지 임베딩"
 }
