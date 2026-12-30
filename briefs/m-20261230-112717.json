@@ -40,5 +40,13 @@
   "site": "site/qvauxq7a4vlgiaey/m-20261230-112717",
   "eml": "publish/m-20261230-112717/newsletter.eml"
  },
- "hero": "runs/images/m-20261230-112717/20261230-141227/03.png"
+ "hero": "runs/images/m-20261230-112717/20261230-141227/03.png",
+ "inline": [
+  {
+   "src": "runs/images/m-20261230-112717/inline-20261230-141231/02.png",
+   "after": 6,
+   "anchor": "AI가 어떤 판단을 내렸는지, 이를 실제 업무에 적용한 결과는 어땠는지,",
+   "name": "업무 경험이 돌아오는 고리"
+  }
+ ]
 }
